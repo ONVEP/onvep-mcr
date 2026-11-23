@@ -9,6 +9,8 @@ export const stepValidator = vine.create({
   playedTime: timeOfDay().nullable().optional(),
   waitUntil: timeOfDay().nullable().optional(),
   autoNext: vine.boolean(),
+  // On a type change: drop the step's actions before copying the new type's, instead of appending.
+  replaceActions: vine.boolean().optional(),
 })
 
 export const moveStepValidator = vine.create({

@@ -6,6 +6,7 @@ import { cn } from '@workspace/ui/lib/utils'
 import { SidebarInset, SidebarProvider, SidebarTrigger } from '@workspace/ui/components/sidebar'
 
 import { AppSidebar } from '#common/ui/components/app_sidebar'
+import { AsideColumn } from '#common/ui/components/aside_column'
 import Breadcrumb from '#common/ui/components/breadcrumbs'
 import { NavUser } from '#common/ui/components/nav_user'
 import { LanguageSwitcher } from '#common/ui/components/language_switcher'
@@ -29,6 +30,8 @@ interface AdminLayoutProps extends React.PropsWithChildren {
   breadcrumbs?: BreadcrumbItemProps[]
   // Full-bleed main area for workspace pages (sidebar + editor) that draw their own borders.
   flush?: boolean
+  // Right column beside the main one, scrolling on its own (e.g. an editor for the selection).
+  aside?: React.ReactNode
 }
 
 const EMPTY_BREADCRUMBS: BreadcrumbItemProps[] = []
@@ -37,6 +40,7 @@ export default function AdminLayout({
   children,
   breadcrumbs = EMPTY_BREADCRUMBS,
   flush = false,
+  aside,
 }: AdminLayoutProps) {
   const user = useUser()
   const { t } = useTranslation()
@@ -71,14 +75,17 @@ export default function AdminLayout({
               <NavUser user={user} options={navUser} />
             </div>
           </header>
-          <main
-            className={cn(
-              'flex flex-1 flex-col',
-              flush ? 'min-h-0 overflow-hidden' : 'gap-4 py-4 px-6 overflow-y-auto'
-            )}
-          >
-            {children}
-          </main>
+          <div className="flex min-h-0 flex-1">
+            <main
+              className={cn(
+                'flex min-w-0 flex-1 flex-col',
+                flush ? 'min-h-0 overflow-hidden' : 'gap-4 py-4 px-6 overflow-y-auto'
+              )}
+            >
+              {children}
+            </main>
+            {aside && <AsideColumn>{aside}</AsideColumn>}
+          </div>
         </SidebarInset>
       </SidebarProvider>
       <ModalRoot />

@@ -43,3 +43,13 @@ export type CompanionLiveEvent =
   | { type: 'pages'; pages: CompanionPages }
   | { type: 'button'; button: CompanionButton }
   | { type: 'button_removed'; seq: number; pageId: string; row: number; column: number }
+
+// A button an action can press, as listed in the action editor.
+export type CompanionButtonOption = {
+  companionServerId: number
+  pageId: string
+  page: number
+  row: number
+  column: number
+  text: string | null
+}

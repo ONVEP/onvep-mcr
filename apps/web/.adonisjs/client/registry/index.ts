@@ -608,6 +608,24 @@ const routes = {
     tokens: [[0,"preparation"],[1,"rundown_id"],[0,"steps"],[1,"id"],[0,"move"]],
     types: placeholder as Registry['steps.move']['types'],
   },
+  'step_actions.store': {
+    methods: ["POST"],
+    pattern: '/preparation/:rundown_id/steps/:step_id/actions',
+    tokens: [[0,"preparation"],[1,"rundown_id"],[0,"steps"],[1,"step_id"],[0,"actions"]],
+    types: placeholder as Registry['step_actions.store']['types'],
+  },
+  'step_actions.update': {
+    methods: ["PUT"],
+    pattern: '/preparation/:rundown_id/steps/:step_id/actions/:id',
+    tokens: [[0,"preparation"],[1,"rundown_id"],[0,"steps"],[1,"step_id"],[0,"actions"],[1,"id"]],
+    types: placeholder as Registry['step_actions.update']['types'],
+  },
+  'step_actions.destroy': {
+    methods: ["DELETE"],
+    pattern: '/preparation/:rundown_id/steps/:step_id/actions/:id',
+    tokens: [[0,"preparation"],[1,"rundown_id"],[0,"steps"],[1,"step_id"],[0,"actions"],[1,"id"]],
+    types: placeholder as Registry['step_actions.destroy']['types'],
+  },
   'step_types.index': {
     methods: ["GET","HEAD"],
     pattern: '/rundowns/step-types',
@@ -631,6 +649,24 @@ const routes = {
     pattern: '/rundowns/step-types/:id',
     tokens: [[0,"rundowns"],[0,"step-types"],[1,"id"]],
     types: placeholder as Registry['step_types.destroy']['types'],
+  },
+  'step_type_actions.store': {
+    methods: ["POST"],
+    pattern: '/rundowns/step-types/:step_type_id/actions',
+    tokens: [[0,"rundowns"],[0,"step-types"],[1,"step_type_id"],[0,"actions"]],
+    types: placeholder as Registry['step_type_actions.store']['types'],
+  },
+  'step_type_actions.update': {
+    methods: ["PUT"],
+    pattern: '/rundowns/step-types/:step_type_id/actions/:id',
+    tokens: [[0,"rundowns"],[0,"step-types"],[1,"step_type_id"],[0,"actions"],[1,"id"]],
+    types: placeholder as Registry['step_type_actions.update']['types'],
+  },
+  'step_type_actions.destroy': {
+    methods: ["DELETE"],
+    pattern: '/rundowns/step-types/:step_type_id/actions/:id',
+    tokens: [[0,"rundowns"],[0,"step-types"],[1,"step_type_id"],[0,"actions"],[1,"id"]],
+    types: placeholder as Registry['step_type_actions.destroy']['types'],
   },
   'companion_servers.index': {
     methods: ["GET","HEAD"],

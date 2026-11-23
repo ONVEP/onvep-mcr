@@ -11,6 +11,7 @@ export default class GetRundownSteps {
     const steps = await Step.query()
       .where('rundown_id', rundown.id)
       .preload('stepType')
+      .preload('actions', (q) => q.orderBy('delay', 'asc').orderBy('id', 'asc'))
       .orderBy('order', 'asc')
       .orderBy('id', 'asc')
 

@@ -12,6 +12,10 @@ export default class CompanionServerTransformer extends BaseTransformer<Companio
     }
   }
 
+  forOption() {
+    return { id: this.resource.id, name: this.resource.name }
+  }
+
   forList() {
     return this.toObject()
   }

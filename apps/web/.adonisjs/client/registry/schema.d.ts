@@ -1308,6 +1308,45 @@ export interface Registry {
       rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#app/rundowns/controllers/step_moves_controller').default['handle']>>> | { status: 422; response: { errors: SimpleError[] } }
     }
   }
+  'step_actions.store': {
+    methods: ["POST"]
+    pattern: '/preparation/:rundown_id/steps/:step_id/actions'
+    types: {
+      body: ExtractBody<InferInput<(typeof import('#rundowns/validators/actions').actionValidator)>>
+      paramsTuple: [ParamValue, ParamValue]
+      params: { rundown_id: ParamValue; step_id: ParamValue }
+      query: ExtractQuery<InferInput<(typeof import('#rundowns/validators/actions').actionValidator)>>
+      response: ExtractResponse<Awaited<ReturnType<import('#app/rundowns/controllers/step_actions_controller').default['store']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#app/rundowns/controllers/step_actions_controller').default['store']>>> | { status: 422; response: { errors: SimpleError[] } }
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#app/rundowns/controllers/step_actions_controller').default['store']>>> | { status: 422; response: { errors: SimpleError[] } }
+    }
+  }
+  'step_actions.update': {
+    methods: ["PUT"]
+    pattern: '/preparation/:rundown_id/steps/:step_id/actions/:id'
+    types: {
+      body: ExtractBody<InferInput<(typeof import('#rundowns/validators/actions').actionValidator)>>
+      paramsTuple: [ParamValue, ParamValue, ParamValue]
+      params: { rundown_id: ParamValue; step_id: ParamValue; id: ParamValue }
+      query: ExtractQuery<InferInput<(typeof import('#rundowns/validators/actions').actionValidator)>>
+      response: ExtractResponse<Awaited<ReturnType<import('#app/rundowns/controllers/step_actions_controller').default['update']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#app/rundowns/controllers/step_actions_controller').default['update']>>> | { status: 422; response: { errors: SimpleError[] } }
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#app/rundowns/controllers/step_actions_controller').default['update']>>> | { status: 422; response: { errors: SimpleError[] } }
+    }
+  }
+  'step_actions.destroy': {
+    methods: ["DELETE"]
+    pattern: '/preparation/:rundown_id/steps/:step_id/actions/:id'
+    types: {
+      body: {}
+      paramsTuple: [ParamValue, ParamValue, ParamValue]
+      params: { rundown_id: ParamValue; step_id: ParamValue; id: ParamValue }
+      query: {}
+      response: ExtractResponse<Awaited<ReturnType<import('#app/rundowns/controllers/step_actions_controller').default['destroy']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#app/rundowns/controllers/step_actions_controller').default['destroy']>>>
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#app/rundowns/controllers/step_actions_controller').default['destroy']>>>
+    }
+  }
   'step_types.index': {
     methods: ["GET","HEAD"]
     pattern: '/rundowns/step-types'
@@ -1358,6 +1397,45 @@ export interface Registry {
       response: ExtractResponse<Awaited<ReturnType<import('#app/rundowns/controllers/step_types_controller').default['destroy']>>>
       errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#app/rundowns/controllers/step_types_controller').default['destroy']>>>
       rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#app/rundowns/controllers/step_types_controller').default['destroy']>>>
+    }
+  }
+  'step_type_actions.store': {
+    methods: ["POST"]
+    pattern: '/rundowns/step-types/:step_type_id/actions'
+    types: {
+      body: ExtractBody<InferInput<(typeof import('#rundowns/validators/actions').actionValidator)>>
+      paramsTuple: [ParamValue]
+      params: { step_type_id: ParamValue }
+      query: ExtractQuery<InferInput<(typeof import('#rundowns/validators/actions').actionValidator)>>
+      response: ExtractResponse<Awaited<ReturnType<import('#app/rundowns/controllers/step_type_actions_controller').default['store']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#app/rundowns/controllers/step_type_actions_controller').default['store']>>> | { status: 422; response: { errors: SimpleError[] } }
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#app/rundowns/controllers/step_type_actions_controller').default['store']>>> | { status: 422; response: { errors: SimpleError[] } }
+    }
+  }
+  'step_type_actions.update': {
+    methods: ["PUT"]
+    pattern: '/rundowns/step-types/:step_type_id/actions/:id'
+    types: {
+      body: ExtractBody<InferInput<(typeof import('#rundowns/validators/actions').actionValidator)>>
+      paramsTuple: [ParamValue, ParamValue]
+      params: { step_type_id: ParamValue; id: ParamValue }
+      query: ExtractQuery<InferInput<(typeof import('#rundowns/validators/actions').actionValidator)>>
+      response: ExtractResponse<Awaited<ReturnType<import('#app/rundowns/controllers/step_type_actions_controller').default['update']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#app/rundowns/controllers/step_type_actions_controller').default['update']>>> | { status: 422; response: { errors: SimpleError[] } }
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#app/rundowns/controllers/step_type_actions_controller').default['update']>>> | { status: 422; response: { errors: SimpleError[] } }
+    }
+  }
+  'step_type_actions.destroy': {
+    methods: ["DELETE"]
+    pattern: '/rundowns/step-types/:step_type_id/actions/:id'
+    types: {
+      body: {}
+      paramsTuple: [ParamValue, ParamValue]
+      params: { step_type_id: ParamValue; id: ParamValue }
+      query: {}
+      response: ExtractResponse<Awaited<ReturnType<import('#app/rundowns/controllers/step_type_actions_controller').default['destroy']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#app/rundowns/controllers/step_type_actions_controller').default['destroy']>>>
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#app/rundowns/controllers/step_type_actions_controller').default['destroy']>>>
     }
   }
   'companion_servers.index': {

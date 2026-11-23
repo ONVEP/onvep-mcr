@@ -5,7 +5,16 @@ import { controllers } from '#generated/controllers'
 import { middleware } from '#start/kernel'
 import RundownPolicy from '#rundowns/policies/rundown_policy'
 
-const { CompanionServers, Live, Rundowns, Steps, StepMoves, StepTypes } = controllers.rundowns
+const {
+  CompanionServers,
+  Live,
+  Rundowns,
+  StepActions,
+  Steps,
+  StepMoves,
+  StepTypeActions,
+  StepTypes,
+} = controllers.rundowns
 
 router.get('/live', [Live]).middleware(middleware.auth()).as('live.show')
 
@@ -28,6 +37,18 @@ router
       .where('rundown_id', router.matchers.number())
       .where('id', router.matchers.number())
       .as('steps')
+
+    router
+      .group(() => {
+        router.post('/', [StepActions, 'store']).as('store')
+        router.put('/:id', [StepActions, 'update']).as('update')
+        router.delete('/:id', [StepActions, 'destroy']).as('destroy')
+      })
+      .prefix('/preparation/:rundown_id/steps/:step_id/actions')
+      .where('rundown_id', router.matchers.number())
+      .where('step_id', router.matchers.number())
+      .where('id', router.matchers.number())
+      .as('step_actions')
   })
   .middleware(middleware.auth())
 
@@ -37,6 +58,18 @@ router
   .where('id', router.matchers.number())
   .use('*', middleware.auth())
   .as('step_types')
+
+router
+  .group(() => {
+    router.post('/', [StepTypeActions, 'store']).as('store')
+    router.put('/:id', [StepTypeActions, 'update']).as('update')
+    router.delete('/:id', [StepTypeActions, 'destroy']).as('destroy')
+  })
+  .prefix('/rundowns/step-types/:step_type_id/actions')
+  .where('step_type_id', router.matchers.number())
+  .where('id', router.matchers.number())
+  .middleware(middleware.auth())
+  .as('step_type_actions')
 
 router
   .resource('/rundowns/companion-servers', CompanionServers)

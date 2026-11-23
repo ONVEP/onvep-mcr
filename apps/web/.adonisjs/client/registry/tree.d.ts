@@ -178,11 +178,21 @@ export interface ApiDefinition {
     destroy: typeof routes['steps.destroy']
     move: typeof routes['steps.move']
   }
+  stepActions: {
+    store: typeof routes['step_actions.store']
+    update: typeof routes['step_actions.update']
+    destroy: typeof routes['step_actions.destroy']
+  }
   stepTypes: {
     index: typeof routes['step_types.index']
     store: typeof routes['step_types.store']
     update: typeof routes['step_types.update']
     destroy: typeof routes['step_types.destroy']
+  }
+  stepTypeActions: {
+    store: typeof routes['step_type_actions.store']
+    update: typeof routes['step_type_actions.update']
+    destroy: typeof routes['step_type_actions.destroy']
   }
   companionServers: {
     index: typeof routes['companion_servers.index']

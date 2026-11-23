@@ -7,6 +7,27 @@
 import { BaseModel, column } from '@adonisjs/lucid/orm'
 import { DateTime } from 'luxon'
 
+export class ActionSchema extends BaseModel {
+  static $columns = ['config', 'createdAt', 'delay', 'id', 'stepId', 'stepTypeId', 'type', 'updatedAt'] as const
+  $columns = ActionSchema.$columns
+  @column()
+  declare config: any
+  @column.dateTime({ autoCreate: true })
+  declare createdAt: DateTime | null
+  @column()
+  declare delay: number
+  @column({ isPrimary: true })
+  declare id: number
+  @column()
+  declare stepId: number | null
+  @column()
+  declare stepTypeId: number | null
+  @column()
+  declare type: string
+  @column.dateTime({ autoCreate: true, autoUpdate: true })
+  declare updatedAt: DateTime | null
+}
+
 export class AssetSchema extends BaseModel {
   static $columns = ['createdAt', 'file', 'id', 'name', 'updatedAt'] as const
   $columns = AssetSchema.$columns

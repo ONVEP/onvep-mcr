@@ -12,10 +12,20 @@ interface Props {
   name: string
   titleKey: string
   descriptionKey: string
+  // Keeps the page's local state (e.g. a selection) across the redirect.
+  preserveState?: boolean
 }
 
 /** Delete confirmation shared by rundowns and steps. */
-export function DeleteDialog({ open, onOpenChange, url, name, titleKey, descriptionKey }: Props) {
+export function DeleteDialog({
+  open,
+  onOpenChange,
+  url,
+  name,
+  titleKey,
+  descriptionKey,
+  preserveState,
+}: Props) {
   const { delete: destroy, processing } = useForm()
   const { t } = useTranslation()
 
@@ -24,7 +34,7 @@ export function DeleteDialog({ open, onOpenChange, url, name, titleKey, descript
       open={open}
       onOpenChange={onOpenChange}
       handleConfirm={() =>
-        destroy(url, { preserveScroll: true, onSuccess: () => onOpenChange(false) })
+        destroy(url, { preserveScroll: true, preserveState, onSuccess: () => onOpenChange(false) })
       }
       disabled={processing}
       isLoading={processing}

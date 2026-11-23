@@ -36,6 +36,7 @@ type StepPayload = {
   playedTime: string | null
   waitUntil: string | null
   autoNext: boolean
+  replaceActions: boolean
 }
 
 // The update validator needs the full step, so every inline edit resends it with one field patched.

@@ -1,8 +1,9 @@
-import { belongsTo, column } from '@adonisjs/lucid/orm'
-import type { BelongsTo } from '@adonisjs/lucid/types/relations'
+import { belongsTo, column, hasMany } from '@adonisjs/lucid/orm'
+import type { BelongsTo, HasMany } from '@adonisjs/lucid/types/relations'
 
 import BaseModel from '#common/models/base_model'
 
+import Action from '#rundowns/models/action'
 import Rundown from '#rundowns/models/rundown'
 import StepType from '#rundowns/models/step_type'
 
@@ -42,4 +43,7 @@ export default class Step extends BaseModel {
 
   @belongsTo(() => StepType)
   declare stepType: BelongsTo<typeof StepType>
+
+  @hasMany(() => Action)
+  declare actions: HasMany<typeof Action>
 }

@@ -1,6 +1,7 @@
 import { BaseTransformer } from '@adonisjs/core/transformers'
 
 import type Step from '#rundowns/models/step'
+import ActionTransformer from '#rundowns/transformers/action_transformer'
 
 export default class StepTransformer extends BaseTransformer<Step> {
   toObject() {
@@ -16,7 +17,7 @@ export default class StepTransformer extends BaseTransformer<Step> {
     }
   }
 
-  // Expects the step to come from GetRundownSteps (stepType preloaded, plannedPlayTime computed).
+  // Expects the step to come from GetRundownSteps (stepType + actions preloaded, plannedPlayTime computed).
   forTimeline() {
     return {
       ...this.toObject(),
@@ -26,6 +27,7 @@ export default class StepTransformer extends BaseTransformer<Step> {
         name: this.resource.stepType.name,
         color: this.resource.stepType.color,
       },
+      actions: ActionTransformer.transform(this.resource.actions),
     }
   }
 }

@@ -57,7 +57,7 @@ app/<module>/
 
 ### Dependency direction
 
-Feature modules (`auth`, `users`, `marketing`, `analytics`, `notifications`) depend only on `common`, `core`, and themselves. The sanctioned exceptions are `auth → users` — auth is behavior over the identity aggregate that `users` owns — and policies in any feature module importing `User` + `PERMISSIONS` from `#users` (the central RBAC catalog, see the `authorization` skill). `transfer` (import/export) reads and writes the models of `rundowns`, `media`, `graphics`, `users` and the engine client of `context`: it is a cross-cutting admin tool, and nothing may depend on it. `core` and `common` may import `User`: that's the assumed cost of typed shared props. Don't introduce a new feature→feature dependency without adding it here first.
+Feature modules (`auth`, `users`, `marketing`, `analytics`, `notifications`) depend only on `common`, `core`, and themselves. The sanctioned exceptions are `auth → users` — auth is behavior over the identity aggregate that `users` owns — and policies in any feature module importing `User` + `PERMISSIONS` from `#users` (the central RBAC catalog, see the `authorization` skill). `transfer` (import/export) reads and writes the models of `rundowns`, `media`, `graphics`, `users` and the engine client of `context`: it is a cross-cutting admin tool, and nothing may depend on it. `rundowns → context`: step actions write to the context tree (JSON value rules, engine types). `core` and `common` may import `User`: that's the assumed cost of typed shared props. Don't introduce a new feature→feature dependency without adding it here first.
 
 ### Naming is wiring
 

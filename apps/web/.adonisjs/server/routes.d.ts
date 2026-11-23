@@ -104,10 +104,16 @@ export type ScannedRoutes = {
     'steps.update': { paramsTuple: [ParamValue,ParamValue]; params: {'rundown_id': ParamValue,'id': ParamValue} }
     'steps.destroy': { paramsTuple: [ParamValue,ParamValue]; params: {'rundown_id': ParamValue,'id': ParamValue} }
     'steps.move': { paramsTuple: [ParamValue,ParamValue]; params: {'rundown_id': ParamValue,'id': ParamValue} }
+    'step_actions.store': { paramsTuple: [ParamValue,ParamValue]; params: {'rundown_id': ParamValue,'step_id': ParamValue} }
+    'step_actions.update': { paramsTuple: [ParamValue,ParamValue,ParamValue]; params: {'rundown_id': ParamValue,'step_id': ParamValue,'id': ParamValue} }
+    'step_actions.destroy': { paramsTuple: [ParamValue,ParamValue,ParamValue]; params: {'rundown_id': ParamValue,'step_id': ParamValue,'id': ParamValue} }
     'step_types.index': { paramsTuple?: []; params?: {} }
     'step_types.store': { paramsTuple?: []; params?: {} }
     'step_types.update': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'step_types.destroy': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+    'step_type_actions.store': { paramsTuple: [ParamValue]; params: {'step_type_id': ParamValue} }
+    'step_type_actions.update': { paramsTuple: [ParamValue,ParamValue]; params: {'step_type_id': ParamValue,'id': ParamValue} }
+    'step_type_actions.destroy': { paramsTuple: [ParamValue,ParamValue]; params: {'step_type_id': ParamValue,'id': ParamValue} }
     'companion_servers.index': { paramsTuple?: []; params?: {} }
     'companion_servers.store': { paramsTuple?: []; params?: {} }
     'companion_servers.show': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
@@ -240,7 +246,9 @@ export type ScannedRoutes = {
     'rundowns.store': { paramsTuple?: []; params?: {} }
     'steps.store': { paramsTuple: [ParamValue]; params: {'rundown_id': ParamValue} }
     'steps.move': { paramsTuple: [ParamValue,ParamValue]; params: {'rundown_id': ParamValue,'id': ParamValue} }
+    'step_actions.store': { paramsTuple: [ParamValue,ParamValue]; params: {'rundown_id': ParamValue,'step_id': ParamValue} }
     'step_types.store': { paramsTuple?: []; params?: {} }
+    'step_type_actions.store': { paramsTuple: [ParamValue]; params: {'step_type_id': ParamValue} }
     'companion_servers.store': { paramsTuple?: []; params?: {} }
   }
   PUT: {
@@ -260,7 +268,9 @@ export type ScannedRoutes = {
     'context.validators.state.update': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'rundowns.update': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'steps.update': { paramsTuple: [ParamValue,ParamValue]; params: {'rundown_id': ParamValue,'id': ParamValue} }
+    'step_actions.update': { paramsTuple: [ParamValue,ParamValue,ParamValue]; params: {'rundown_id': ParamValue,'step_id': ParamValue,'id': ParamValue} }
     'step_types.update': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+    'step_type_actions.update': { paramsTuple: [ParamValue,ParamValue]; params: {'step_type_id': ParamValue,'id': ParamValue} }
     'companion_servers.update': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
   }
   PATCH: {
@@ -286,7 +296,9 @@ export type ScannedRoutes = {
     'context.validators.destroy': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'rundowns.destroy': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'steps.destroy': { paramsTuple: [ParamValue,ParamValue]; params: {'rundown_id': ParamValue,'id': ParamValue} }
+    'step_actions.destroy': { paramsTuple: [ParamValue,ParamValue,ParamValue]; params: {'rundown_id': ParamValue,'step_id': ParamValue,'id': ParamValue} }
     'step_types.destroy': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+    'step_type_actions.destroy': { paramsTuple: [ParamValue,ParamValue]; params: {'step_type_id': ParamValue,'id': ParamValue} }
     'companion_servers.destroy': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
   }
 }

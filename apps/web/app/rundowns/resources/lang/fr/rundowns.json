@@ -60,6 +60,13 @@
     "delete": {
       "title": "Supprimer le pas",
       "description": "Supprimer le pas <strong>{name}</strong> ? Cette action est irréversible."
+    },
+    "change_type": {
+      "title": "Changer le type du pas",
+      "description": "Ce pas a déjà des actions. Que faire en passant au type <strong>{name}</strong> ?",
+      "cancel": "Ne rien faire",
+      "keep": "Conserver et ajouter celles du type",
+      "replace": "Remplacer par celles du type"
     }
   },
   "step_types": {
@@ -122,6 +129,50 @@
     },
     "errors": {
       "unavailable": "Companion est injoignable : {reason}"
+    }
+  },
+  "actions_editor": {
+    "title": "Actions — {name}",
+    "template_title": "Actions modèles — {name}",
+    "empty": "Aucune action pour l'instant.",
+    "new": "Nouvelle action",
+    "type": "Type",
+    "delay": "Délai (ms)",
+    "types": {
+      "context_write": "Écriture dans le contexte",
+      "context_mutator": "Lancer un mutator",
+      "companion_button": "Bouton Companion"
+    },
+    "context_write": {
+      "path": "Chemin",
+      "path_placeholder": "Vide pour la racine",
+      "operation": "Opération",
+      "operations": {
+        "set": "Remplacer",
+        "append": "Ajouter",
+        "remove": "Supprimer"
+      },
+      "value": "Valeur (JSON)"
+    },
+    "context_mutator": {
+      "name": "Mutator",
+      "choose": "Choisir un mutator…",
+      "loading": "Chargement des mutators…",
+      "none": "Aucun mutator",
+      "missing": "{name} (introuvable)",
+      "disabled": "(désactivé)",
+      "unavailable": "Moteur de contexte injoignable : impossible de lister les mutators."
+    },
+    "companion_button": {
+      "button": "Bouton",
+      "choose": "Choisir un bouton…",
+      "loading": "Chargement des boutons Companion…",
+      "none": "Aucun bouton sur les pages techniques",
+      "missing": "Bouton indisponible ({position})"
+    },
+    "delete": {
+      "title": "Supprimer l'action",
+      "description": "Supprimer l'action <strong>{name}</strong> ? Cette opération est irréversible."
     }
   }
 }

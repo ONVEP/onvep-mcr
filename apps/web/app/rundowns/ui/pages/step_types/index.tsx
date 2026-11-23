@@ -1,4 +1,4 @@
-import { useRef, useState, type KeyboardEvent } from 'react'
+import { useMemo, useRef, useState, type KeyboardEvent } from 'react'
 import { router, useForm } from '@inertiajs/react'
 import { Plus, TrashIcon } from 'lucide-react'
 
@@ -7,6 +7,7 @@ import { ColumnDef, DataTable } from '@workspace/ui/components/data-table'
 import { Input } from '@workspace/ui/components/input'
 import { TableCell, TableRow } from '@workspace/ui/components/table'
 import { toast } from '@workspace/ui/hooks/use-toast'
+import { cn } from '@workspace/ui/lib/utils'
 
 import type { InertiaProps } from '#core/ui/types'
 
@@ -17,6 +18,10 @@ import { Main } from '#common/ui/components/main'
 import { useTranslation } from '#common/ui/hooks/use_translation'
 import { urlFor } from '~/app/client'
 
+import type { MutatorOption } from '#rundowns/types/actions'
+import type { CompanionButtonOption } from '#rundowns/types/companion'
+import type { CompanionServerOption } from '#rundowns/ui/components/action_config_fields'
+import { ActionsPanel, SELECTED_ROW_MARKER } from '#rundowns/ui/components/actions_panel'
 import { DeleteDialog } from '#rundowns/ui/components/delete_dialog'
 
 import type { Data } from '@generated/data'
@@ -25,6 +30,10 @@ type StepTypeRow = Data.Rundowns.StepType.Variants['forList']
 
 type PageProps = InertiaProps<{
   stepTypes: StepTypeRow[]
+  companionServers: CompanionServerOption[]
+  // Optional prop, loaded by the companion button field.
+  companionButtons?: CompanionButtonOption[]
+  contextMutators?: MutatorOption[] | null
 }>
 
 function saveStepType(
@@ -146,43 +155,67 @@ function NewStepTypeRow({ columnCount }: { columnCount: number }) {
   )
 }
 
-export default function ListStepTypesPage({ stepTypes }: PageProps) {
+export default function ListStepTypesPage({ stepTypes, companionServers }: PageProps) {
   const { t } = useTranslation()
+  // Gone once the step type is deleted.
+  const [selectedId, setSelectedId] = useState<number | null>(null)
+  const selected = stepTypes.find((stepType) => stepType.id === selectedId)
 
-  const columns: ColumnDef<StepTypeRow>[] = [
-    {
-      id: 'color',
-      header: t('rundowns.step_types.table.color'),
-      meta: { columnClasses: 'w-[72px]' },
-      cell: ({ row }) => (
-        <InlineColorInput
-          ariaLabel={t('rundowns.step_types.table.color')}
-          value={row.original.color}
-          onCommit={(color) => saveStepType(row.original, { color })}
-        />
-      ),
-    },
-    {
-      id: 'name',
-      header: t('rundowns.step_types.table.name'),
-      cell: ({ row }) => (
-        <InlineInput
-          aria-label={t('rundowns.step_types.table.name')}
-          value={row.original.name}
-          onCommit={(name, revert) => saveStepType(row.original, { name }, revert)}
-          className="font-medium"
-        />
-      ),
-    },
-    {
-      id: 'actions',
-      meta: { columnClasses: 'w-[52px]' },
-      cell: ({ row }) => <DeleteAction stepType={row.original} />,
-    },
-  ]
+  // Memoized: flexRender mounts each `cell` function as a component, so new column objects
+  // on every render would remount the cells and steal the focus (e.g. when selecting a row).
+  const columns = useMemo<ColumnDef<StepTypeRow>[]>(
+    () => [
+      {
+        id: 'color',
+        header: t('rundowns.step_types.table.color'),
+        meta: { columnClasses: 'w-[72px]' },
+        cell: ({ row }) => (
+          <InlineColorInput
+            ariaLabel={t('rundowns.step_types.table.color')}
+            value={row.original.color}
+            onCommit={(color) => saveStepType(row.original, { color })}
+          />
+        ),
+      },
+      {
+        id: 'name',
+        header: t('rundowns.step_types.table.name'),
+        cell: ({ row }) => (
+          <InlineInput
+            aria-label={t('rundowns.step_types.table.name')}
+            value={row.original.name}
+            onCommit={(name, revert) => saveStepType(row.original, { name }, revert)}
+            className="font-medium"
+          />
+        ),
+      },
+      {
+        id: 'actions',
+        meta: { columnClasses: 'w-[52px]' },
+        cell: ({ row }) => <DeleteAction stepType={row.original} />,
+      },
+    ],
+    [t]
+  )
 
   return (
-    <AdminLayout breadcrumbs={[{ label: t('rundowns.step_types.page.title') }]}>
+    <AdminLayout
+      breadcrumbs={[{ label: t('rundowns.step_types.page.title') }]}
+      aside={
+        selected && (
+          <ActionsPanel
+            title={t('rundowns.actions_editor.template_title', { name: selected.name })}
+            actions={selected.actions}
+            urls={{
+              store: urlFor('step_type_actions.store', { step_type_id: selected.id }),
+              action: (id) => urlFor('step_type_actions.update', { step_type_id: selected.id, id }),
+            }}
+            companionServers={companionServers}
+            onClose={() => setSelectedId(null)}
+          />
+        )
+      }
+    >
       <Main>
         <Heading
           title={t('rundowns.step_types.page.title')}
@@ -195,6 +228,11 @@ export default function ListStepTypesPage({ stepTypes }: PageProps) {
             data={stepTypes}
             t={t}
             getRowProps={(row) => ({
+              className: cn(
+                'cursor-pointer',
+                row.original.id === selected?.id && SELECTED_ROW_MARKER
+              ),
+              onClick: () => setSelectedId(row.original.id),
               style: {
                 backgroundColor: `color-mix(in srgb, ${row.original.color} 12%, transparent)`,
               },

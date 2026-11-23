@@ -60,6 +60,13 @@
     "delete": {
       "title": "Delete step",
       "description": "Delete the step <strong>{name}</strong>? This action cannot be undone."
+    },
+    "change_type": {
+      "title": "Change step type",
+      "description": "This step already has actions. What should happen when switching to the <strong>{name}</strong> type?",
+      "cancel": "Do nothing",
+      "keep": "Keep and add the type's",
+      "replace": "Replace with the type's"
     }
   },
   "step_types": {
@@ -122,6 +129,50 @@
     },
     "errors": {
       "unavailable": "Companion is unreachable: {reason}"
+    }
+  },
+  "actions_editor": {
+    "title": "Actions — {name}",
+    "template_title": "Template actions — {name}",
+    "empty": "No action yet.",
+    "new": "New action",
+    "type": "Type",
+    "delay": "Delay (ms)",
+    "types": {
+      "context_write": "Context write",
+      "context_mutator": "Run a mutator",
+      "companion_button": "Companion button"
+    },
+    "context_write": {
+      "path": "Path",
+      "path_placeholder": "Empty for the root",
+      "operation": "Operation",
+      "operations": {
+        "set": "Set",
+        "append": "Append",
+        "remove": "Remove"
+      },
+      "value": "Value (JSON)"
+    },
+    "context_mutator": {
+      "name": "Mutator",
+      "choose": "Choose a mutator…",
+      "loading": "Loading mutators…",
+      "none": "No mutator",
+      "missing": "{name} (not found)",
+      "disabled": "(disabled)",
+      "unavailable": "Context engine unreachable: mutators can't be listed."
+    },
+    "companion_button": {
+      "button": "Button",
+      "choose": "Choose a button…",
+      "loading": "Loading Companion buttons…",
+      "none": "No button on the technical pages",
+      "missing": "Unavailable button ({position})"
+    },
+    "delete": {
+      "title": "Delete action",
+      "description": "Delete the action <strong>{name}</strong>? This cannot be undone."
     }
   }
 }

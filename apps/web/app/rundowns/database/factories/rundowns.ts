@@ -1,5 +1,6 @@
 import Factory from '@adonisjs/lucid/factories'
 
+import Action from '#rundowns/models/action'
 import CompanionServer from '#rundowns/models/companion_server'
 import Rundown from '#rundowns/models/rundown'
 import Step from '#rundowns/models/step'
@@ -46,5 +47,14 @@ export const CompanionServerFactory = Factory.define(CompanionServer, ({ faker }
     name: faker.string.alphanumeric(10),
     url: 'http://127.0.0.1:1',
     technicalPages: [],
+  }
+}).build()
+
+// Attach with `.merge({ stepId })` or `.merge({ stepTypeId })`: an action needs exactly one owner.
+export const ActionFactory = Factory.define(Action, () => {
+  return {
+    type: 'context_mutator' as const,
+    config: { name: 'spec/mutator.js' },
+    delay: 0,
   }
 }).build()
