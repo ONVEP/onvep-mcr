@@ -138,9 +138,7 @@ export default function ShowRundownPage({
   const [selectedId, setSelectedId] = useState<number | null>(null)
   const selected = canManage ? steps.find((step) => step.id === selectedId) : undefined
   // Type change waiting for the user to choose what happens to the step's actions.
-  const [typeChange, setTypeChange] = useState<{ step: StepRow; stepTypeId: number } | null>(
-    null
-  )
+  const [typeChange, setTypeChange] = useState<{ step: StepRow; stepTypeId: number } | null>(null)
 
   const lastStep = steps.at(-1)
   const nextPlannedTime = lastStep
@@ -180,11 +178,13 @@ export default function ShowRundownPage({
       {
         id: 'waitUntil',
         header: () => (
-          <ListClock
-            size={16}
-            aria-label={t('rundowns.steps.table.wait_until')}
-            className="mx-auto"
-          />
+          <span title={t('rundowns.steps.table.wait_until')}>
+            <ListClock
+              size={16}
+              aria-label={t('rundowns.steps.table.wait_until')}
+              className="mx-auto"
+            />
+          </span>
         ),
         meta: { columnClasses: 'w-[44px] text-center' },
         cell: ({ row }) =>
