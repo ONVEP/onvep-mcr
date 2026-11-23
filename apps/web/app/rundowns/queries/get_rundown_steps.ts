@@ -15,7 +15,7 @@ export default class GetRundownSteps {
       .orderBy('order', 'asc')
       .orderBy('id', 'asc')
 
-    const times = plannedPlayTimes(rundown.startTime, steps)
+    const times = plannedPlayTimes(rundown.startTime, steps, { followPlayed: false })
     steps.forEach((step, index) => {
       step.$extras.plannedPlayTime = times[index]
     })

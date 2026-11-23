@@ -266,7 +266,6 @@ export function NewStepRow({
             className="w-full"
           />
         </TableCell>
-        <TableCell className="hidden sm:table-cell" />
         <TableCell className="text-center">
           <Checkbox
             aria-label={t('rundowns.steps.table.auto_next')}

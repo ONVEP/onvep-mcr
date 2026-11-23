@@ -147,7 +147,7 @@ test.group('Endpoint /preparation', (group) => {
     assert.lengthOf(await Step.query().where('rundown_id', rundown.id), 0)
   })
 
-  test('GET show renvoie les steps ordonnées avec planned_play_time', async ({
+  test('GET show renvoie les steps ordonnées avec planned_play_time, sans played_time', async ({
     client,
     assert,
   }) => {
@@ -180,10 +180,11 @@ test.group('Endpoint /preparation', (group) => {
     }[]
     assert.deepEqual(
       steps.map((s) => [s.title, s.plannedPlayTime]),
+      // Preparation shows the plan alone: A's played_time doesn't shift the next steps.
       [
-        ['A', '20:00:10'],
-        ['B', '20:01:10'],
-        ['C', '20:01:40'],
+        ['A', '20:00:00'],
+        ['B', '20:01:00'],
+        ['C', '20:01:30'],
       ]
     )
     assert.equal(steps[0].stepType.color, type.color)

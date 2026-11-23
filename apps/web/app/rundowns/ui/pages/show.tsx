@@ -291,33 +291,6 @@ export default function ShowRundownPage({
           ),
       },
       {
-        id: 'playedTime',
-        header: t('rundowns.steps.table.played_time'),
-        meta: { columnClasses: 'hidden sm:table-cell w-[130px]' },
-        cell: ({ row }) =>
-          canManage ? (
-            <InlineInput
-              aria-label={t('rundowns.steps.table.played_time')}
-              type="time"
-              step={1}
-              value={row.original.playedTime ?? ''}
-              onCommit={(value, revert) =>
-                saveStep(
-                  rundown.id,
-                  row.original,
-                  { playedTime: value === '' ? null : value },
-                  revert
-                )
-              }
-              className="font-mono"
-            />
-          ) : row.original.playedTime ? (
-            <span className="font-mono">{row.original.playedTime}</span>
-          ) : (
-            <span className="text-muted-foreground">—</span>
-          ),
-      },
-      {
         id: 'autoNext',
         header: () => (
           <span title={t('rundowns.steps.table.auto_next')}>

@@ -62,6 +62,15 @@ test.group('plannedPlayTimes', () => {
     assert.deepEqual(times, ['10:00:00', '10:06:10', '10:06:40'])
   })
 
+  test('sans followPlayed, ignore les played_time et garde wait_until', ({ assert }) => {
+    const times = plannedPlayTimes(
+      '10:00:00',
+      [step(60, '10:00:20'), step(30, '10:06:10', '10:05:00'), step(30, '10:07:00')],
+      { followPlayed: false }
+    )
+    assert.deepEqual(times, ['10:00:00', '10:05:00', '10:05:30'])
+  })
+
   test('passe minuit', ({ assert }) => {
     assert.deepEqual(plannedPlayTimes('23:59:00', [step(90), step(10)]), ['23:59:00', '00:00:30'])
   })
