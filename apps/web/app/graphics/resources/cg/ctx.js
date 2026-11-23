@@ -3,6 +3,9 @@
  *
  * - ctx-source="a.b"   subscribes to that context path; it and its descendants read from it
  * - ctx-show="x.y"     sets `data-show` while the value is truthy
+ * - ctx-class="a b:x.y; c:z"
+ *                      toggles classes a and b while x.y is truthy, c while z is; a class listed
+ *                      in several rules is on when any of them is
  * - ctx-value="x.y"    replaces the text content with the value
  * - ctx-each="x.y"     repeats the element for every item of the array; `$` (or `$<name>`
  *                      with ctx-each-name="<name>") is the current item: ctx-value="$.title"
@@ -96,10 +99,29 @@ function prepare(root) {
 
 // --- Rendering -------------------------------------------------------------------------------
 
+function renderClasses(element, scope) {
+  const classes = new Map()
+  for (const rule of element.getAttribute('ctx-class').split(';')) {
+    if (rule.trim() === '') continue
+    // Last colon: class names may carry variants (hover:bg-red-500), dotted paths never do.
+    const colon = rule.lastIndexOf(':')
+    if (colon === -1) {
+      debug(`ctx-class rule "${rule.trim()}" has no ":path", ignored`)
+      continue
+    }
+    const on = !!resolve(rule.slice(colon + 1).trim(), scope)
+    for (const name of rule.slice(0, colon).trim().split(/\s+/)) {
+      if (name !== '') classes.set(name, classes.get(name) || on)
+    }
+  }
+  for (const [name, on] of classes) element.classList.toggle(name, on)
+}
+
 function renderElement(element, scope) {
   if (element.hasAttribute('ctx-show')) {
     element.toggleAttribute('data-show', !!resolve(element.getAttribute('ctx-show'), scope))
   }
+  if (element.hasAttribute('ctx-class')) renderClasses(element, scope)
   if (element.hasAttribute('ctx-value')) {
     const text = toText(resolve(element.getAttribute('ctx-value'), scope))
     // Untouched when equal: rewriting the text would restart CSS animations on it.
@@ -202,7 +224,21 @@ async function start() {
   )
 
   const { Transmit } = await import('/cg/assets/transmit.js')
-  const transmit = new Transmit({ baseUrl: ENGINE_URL })
+  const transmit = new Transmit({
+    baseUrl: ENGINE_URL,
+    // The default client reads document.cookie for an XSRF token, which throws in the sandboxed
+    // editor preview. The engine has no CSRF protection, so the token is never needed.
+    httpClientFactory: (baseUrl, uid) => ({
+      send: (request) => fetch(request),
+      createRequest: (path, body) =>
+        new Request(`${baseUrl}${path}`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ uid, ...body }),
+          credentials: 'include',
+        }),
+    }),
+  })
 
   const refresh = (source) =>
     fetchValue(source.path).then(source.render, (error) => console.error('[ctx]', error))

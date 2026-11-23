@@ -109,6 +109,7 @@ Layers display data from the **context**, a JSON tree held by the context engine
 | `ctx-source="a.b"`   | Subscribes to the context path `a.b`. The element and its descendants read from that value. `ctx-source=""` gives the whole context.         |
 | `ctx-value="x.y"`    | **Replaces the element's text** with the value (`textContent`). An object is shown as JSON; `null` or a missing value gives an empty string. |
 | `ctx-show="x.y"`     | Sets the `data-show` attribute while the value is *truthy*, removes it otherwise. **Hides nothing by itself**: it must be styled (see below). |
+| `ctx-class="a b:x.y; c:z"` | Adds the classes `a` and `b` while `x.y` is *truthy*, `c` while `z` is, and removes them otherwise. Rules are separated by `;`, each one `classes:path`. A class listed in several rules is on when any of them is. Classes written in `class="…"` and not listed here are never touched. |
 | `ctx-each="x.y"`     | Repeats the element for every item of the array. The current item is named `$`.                                                             |
 | `ctx-each-name="n"`  | Also gives the item the alias `$n`, so a nested `ctx-each` can reach it.                                                                     |
 | `ctx-each-max="5"`   | Only shows 5 items at a time.                                                                                                                |
@@ -124,9 +125,10 @@ Layers display data from the **context**, a JSON tree held by the context engine
 ### Pitfalls
 
 - **`ctx-value` overwrites the element's content**, children included. Put `ctx-value` on a leaf `<span>`, not on a container.
-- **No attribute binding.** `src`, `href`, `class` or `style` can't be bound to a value. To vary a visual depending on the data:
-  - **Values known in advance**: one element per case, each with a `ctx-show` on a boolean or a distinct field. Example: `ctx-show="home.isWinner"`.
+- **No attribute binding.** `src`, `href`, `style` or the text of `class` can't be bound to a value. To vary a visual depending on the data:
+  - **States known in advance**: `ctx-class` on a boolean or a distinct field, e.g. `ctx-class="winner bg-primary:home.isWinner"`. Or one element per case, each with a `ctx-show`.
   - **Free values**, such as an image name: a `<span hidden ctx-value="…">` read by a small script (`MutationObserver`). See example 5.
+- **Tailwind classes in `ctx-class`.** Tailwind only compiles classes found in `class` attributes: a utility that appears only in `ctx-class` is compiled when it is first added, so its first transition can jump. For animated states, prefer `data-show:` variants or a class styled in the layer's `<style>` (`[data-layer="<slug>"] .acme-box.acme-live { … }`).
 - **Plain text only.** `ctx-value` doesn't interpret HTML.
 - **Template text shows before the data arrives.** Leave `ctx-value` elements empty in the HTML, or keep the block hidden until `ctx-show` resolves.
 - **Animations.** Unchanged text isn't rewritten, so its animation doesn't restart. `ctx-each` copies are reused by position, and so are their animations.
@@ -201,15 +203,18 @@ Context: `{ "results": { "groups": [ { "name": "Group A", "teams": [ { "name": "
 
 ### 4 — Score with states
 
-Context: `{ "match": { "home": { "name": "…", "score": 2, "serving": true }, "away": { … } } }`
+Context: `{ "match": { "home": { "name": "…", "score": 2, "serving": true, "leading": true }, "away": { … } } }`
 
 ```html
+<style>
+  [data-layer="score"] .score-lead { outline: 4px solid var(--color-primary); outline-offset: 4px }
+</style>
 <div ctx-source="match" class="absolute left-[80px] top-[60px] flex text-[34px] font-bold text-white">
-  <div class="flex items-center gap-[16px] bg-primary px-[20px] py-[8px]">
+  <div ctx-class="score-lead italic:home.leading" class="flex items-center gap-[16px] bg-primary px-[20px] py-[8px]">
     <span ctx-show="home.serving" class="size-[12px] rounded-full bg-yellow-300 opacity-0 data-show:opacity-100"></span>
     <span ctx-value="home.name"></span><span ctx-value="home.score" class="tabular-nums"></span>
   </div>
-  <div class="flex items-center gap-[16px] bg-black/80 px-[20px] py-[8px]">
+  <div ctx-class="score-lead italic:away.leading" class="flex items-center gap-[16px] bg-black/80 px-[20px] py-[8px]">
     <span ctx-value="away.score" class="tabular-nums"></span><span ctx-value="away.name"></span>
     <span ctx-show="away.serving" class="size-[12px] rounded-full bg-yellow-300 opacity-0 data-show:opacity-100"></span>
   </div>
@@ -263,5 +268,6 @@ Context: `{ "guest": { "photo": "marie-durand.jpg" } }`. The file `marie-durand.
 - [ ] `id`s, custom classes and `<style>` rules prefixed or scoped by the slug; scripts wrapped in an IIFE.
 - [ ] `ctx-value` only on leaf elements, left empty in the template.
 - [ ] Every `ctx-show` has a hidden default state and a visible `data-show:` state.
+- [ ] `ctx-class` rules written `classes:path`; Tailwind utilities that must animate on their first toggle also appear in a `class` attribute, or a scoped `<style>` class is used.
 - [ ] `ctx-*` paths relative to the source; `$` or `$<name>` for `ctx-each` items.
 - [ ] Legible on air: text ≥ 24 px, enough contrast, `tabular-nums` for changing numbers.
