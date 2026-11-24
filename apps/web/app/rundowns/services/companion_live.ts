@@ -43,6 +43,22 @@ export class CompanionLive {
     return session.snapshot()
   }
 
+  /**
+   * Presses (down + up) a button through Companion's HTTP remote API, which addresses
+   * pages by number: the stable page id is resolved against the live session.
+   */
+  async press(server: CompanionServer, pageId: string, row: number, column: number) {
+    const { pages } = await this.snapshot(server)
+    const page = pages?.list.find((candidate) => candidate.id === pageId)
+    if (!page) throw new Error(`Companion page ${pageId} not found on ${server.url}`)
+
+    const url = new URL(`/api/location/${page.number}/${row}/${column}/press`, server.url)
+    const response = await fetch(url, { method: 'POST' })
+    if (!response.ok) {
+      throw new Error(`Companion press ${url} failed: ${response.status} ${response.statusText}`)
+    }
+  }
+
   remove(serverId: number) {
     CompanionLive.#sessions.get(serverId)?.close()
     CompanionLive.#sessions.delete(serverId)

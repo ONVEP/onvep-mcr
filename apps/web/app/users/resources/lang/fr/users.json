@@ -295,6 +295,7 @@
     "networkDrivesUpdate": "Modifier les lecteurs réseau",
     "networkDrivesDelete": "Supprimer des lecteurs réseau",
     "liveView": "Voir la page live",
+    "liveOperate": "Piloter la conduite à l'antenne",
     "rundownsViewList": "Voir les conduites",
     "rundownsManage": "Gérer les conduites et les pas",
     "rundownsManageStepTypes": "Gérer les types de pas",

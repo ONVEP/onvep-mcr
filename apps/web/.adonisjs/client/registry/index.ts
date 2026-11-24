@@ -542,6 +542,42 @@ const routes = {
     tokens: [[0,"live"]],
     types: placeholder as Registry['live.show']['types'],
   },
+  'live.on_air.store': {
+    methods: ["POST"],
+    pattern: '/live/on-air',
+    tokens: [[0,"live"],[0,"on-air"]],
+    types: placeholder as Registry['live.on_air.store']['types'],
+  },
+  'live.next.store': {
+    methods: ["POST"],
+    pattern: '/live/next',
+    tokens: [[0,"live"],[0,"next"]],
+    types: placeholder as Registry['live.next.store']['types'],
+  },
+  'live.stop.store': {
+    methods: ["POST"],
+    pattern: '/live/stop',
+    tokens: [[0,"live"],[0,"stop"]],
+    types: placeholder as Registry['live.stop.store']['types'],
+  },
+  'live.steps.play': {
+    methods: ["POST"],
+    pattern: '/live/steps/:id/play',
+    tokens: [[0,"live"],[0,"steps"],[1,"id"],[0,"play"]],
+    types: placeholder as Registry['live.steps.play']['types'],
+  },
+  'api.live.next': {
+    methods: ["POST"],
+    pattern: '/api/live/next',
+    tokens: [[0,"api"],[0,"live"],[0,"next"]],
+    types: placeholder as Registry['api.live.next']['types'],
+  },
+  'api.live.stop': {
+    methods: ["POST"],
+    pattern: '/api/live/stop',
+    tokens: [[0,"api"],[0,"live"],[0,"stop"]],
+    types: placeholder as Registry['api.live.stop']['types'],
+  },
   'rundowns.index': {
     methods: ["GET","HEAD"],
     pattern: '/preparation',

@@ -11,6 +11,7 @@ export const PERMISSIONS = {
   tokensCreate: 'tokens.create',
   tokensDelete: 'tokens.delete',
   liveView: 'live.view',
+  liveOperate: 'live.operate',
   rundownsViewList: 'rundowns.view_list',
   rundownsManage: 'rundowns.manage',
   rundownsManageStepTypes: 'rundowns.manage_step_types',

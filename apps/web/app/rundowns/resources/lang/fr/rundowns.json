@@ -1,6 +1,16 @@
 {
   "live": {
-    "title": "Live"
+    "title": "Live",
+    "description": "Conduite à l'antenne",
+    "on_air": "À l'antenne",
+    "select_placeholder": "Choisir la conduite à l'antenne",
+    "none": "Aucune",
+    "next": "Suivant",
+    "stop": "Arrêter",
+    "empty": "Aucune conduite à l'antenne",
+    "empty_description": "Choisissez une conduite pour la mettre à l'antenne.",
+    "action_failed": "Échec d'une action sur « {step} » : {error}",
+    "play_step": "Lire ce pas"
   },
   "index": {
     "title": "Préparation",

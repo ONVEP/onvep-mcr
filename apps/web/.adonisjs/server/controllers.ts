@@ -42,6 +42,8 @@ export const controllers = {
   },
   rundowns: {
     CompanionServers: () => import('#app/rundowns/controllers/companion_servers_controller'),
+    LiveApi: () => import('#app/rundowns/controllers/live_api_controller'),
+    LiveCommands: () => import('#app/rundowns/controllers/live_commands_controller'),
     Live: () => import('#app/rundowns/controllers/live_controller'),
     Rundowns: () => import('#app/rundowns/controllers/rundowns_controller'),
     StepActions: () => import('#app/rundowns/controllers/step_actions_controller'),

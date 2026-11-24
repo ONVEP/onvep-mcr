@@ -162,6 +162,24 @@ export interface ApiDefinition {
   unsubscribe: typeof routes['unsubscribe']
   live: {
     show: typeof routes['live.show']
+    onAir: {
+      store: typeof routes['live.on_air.store']
+    }
+    next: {
+      store: typeof routes['live.next.store']
+    }
+    stop: {
+      store: typeof routes['live.stop.store']
+    }
+    steps: {
+      play: typeof routes['live.steps.play']
+    }
+  }
+  api: {
+    live: {
+      next: typeof routes['api.live.next']
+      stop: typeof routes['api.live.stop']
+    }
   }
   rundowns: {
     index: typeof routes['rundowns.index']

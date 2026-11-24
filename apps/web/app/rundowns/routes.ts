@@ -3,11 +3,15 @@ import transmit from '@adonisjs/transmit/services/main'
 
 import { controllers } from '#generated/controllers'
 import { middleware } from '#start/kernel'
+import LivePolicy from '#rundowns/policies/live_policy'
 import RundownPolicy from '#rundowns/policies/rundown_policy'
+import { LIVE_CHANNEL } from '#rundowns/types/live'
 
 const {
   CompanionServers,
   Live,
+  LiveApi,
+  LiveCommands,
   Rundowns,
   StepActions,
   Steps,
@@ -17,6 +21,29 @@ const {
 } = controllers.rundowns
 
 router.get('/live', [Live]).middleware(middleware.auth()).as('live.show')
+
+router
+  .group(() => {
+    router.post('/on-air', [LiveCommands, 'onAir']).as('on_air.store')
+    router.post('/next', [LiveCommands, 'next']).as('next.store')
+    router.post('/stop', [LiveCommands, 'stop']).as('stop.store')
+    router
+      .post('/steps/:id/play', [LiveCommands, 'play'])
+      .where('id', router.matchers.number())
+      .as('steps.play')
+  })
+  .prefix('/live')
+  .middleware(middleware.auth())
+  .as('live')
+
+router
+  .group(() => {
+    router.post('/next', [LiveApi, 'next']).as('next')
+    router.post('/stop', [LiveApi, 'stop']).as('stop')
+  })
+  .prefix('/api/live')
+  .middleware(middleware.auth({ guards: ['basic'] }))
+  .as('api.live')
 
 router
   .group(() => {
@@ -84,4 +111,9 @@ transmit.authorize('companion_servers/:id', async (ctx) => {
   return (
     !!ctx.auth.user && (await new RundownPolicy().manageCompanionServers(ctx.auth.user)) === true
   )
+})
+
+transmit.authorize(LIVE_CHANNEL, async (ctx) => {
+  await ctx.auth.check()
+  return !!ctx.auth.user && (await new LivePolicy().view(ctx.auth.user)) === true
 })

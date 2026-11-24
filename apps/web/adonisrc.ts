@@ -69,6 +69,7 @@ export default defineConfig({
     () => import('adonis-inertia-modal/modal_provider'),
     () => import('@adonisjs/transmit/transmit_provider'),
     () => import('@facteurjs/adonisjs/facteur_provider'),
+    () => import('#rundowns/providers/live_provider'),
   ],
 
   /*

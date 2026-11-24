@@ -1165,6 +1165,84 @@ export interface Registry {
       rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#app/rundowns/controllers/live_controller').default['handle']>>>
     }
   }
+  'live.on_air.store': {
+    methods: ["POST"]
+    pattern: '/live/on-air'
+    types: {
+      body: ExtractBody<InferInput<(typeof import('#rundowns/validators/live').onAirValidator)>>
+      paramsTuple: []
+      params: {}
+      query: ExtractQuery<InferInput<(typeof import('#rundowns/validators/live').onAirValidator)>>
+      response: ExtractResponse<Awaited<ReturnType<import('#app/rundowns/controllers/live_commands_controller').default['onAir']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#app/rundowns/controllers/live_commands_controller').default['onAir']>>> | { status: 422; response: { errors: SimpleError[] } }
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#app/rundowns/controllers/live_commands_controller').default['onAir']>>> | { status: 422; response: { errors: SimpleError[] } }
+    }
+  }
+  'live.next.store': {
+    methods: ["POST"]
+    pattern: '/live/next'
+    types: {
+      body: {}
+      paramsTuple: []
+      params: {}
+      query: {}
+      response: ExtractResponse<Awaited<ReturnType<import('#app/rundowns/controllers/live_commands_controller').default['next']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#app/rundowns/controllers/live_commands_controller').default['next']>>>
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#app/rundowns/controllers/live_commands_controller').default['next']>>>
+    }
+  }
+  'live.stop.store': {
+    methods: ["POST"]
+    pattern: '/live/stop'
+    types: {
+      body: {}
+      paramsTuple: []
+      params: {}
+      query: {}
+      response: ExtractResponse<Awaited<ReturnType<import('#app/rundowns/controllers/live_commands_controller').default['stop']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#app/rundowns/controllers/live_commands_controller').default['stop']>>>
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#app/rundowns/controllers/live_commands_controller').default['stop']>>>
+    }
+  }
+  'live.steps.play': {
+    methods: ["POST"]
+    pattern: '/live/steps/:id/play'
+    types: {
+      body: {}
+      paramsTuple: [ParamValue]
+      params: { id: ParamValue }
+      query: {}
+      response: ExtractResponse<Awaited<ReturnType<import('#app/rundowns/controllers/live_commands_controller').default['play']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#app/rundowns/controllers/live_commands_controller').default['play']>>>
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#app/rundowns/controllers/live_commands_controller').default['play']>>>
+    }
+  }
+  'api.live.next': {
+    methods: ["POST"]
+    pattern: '/api/live/next'
+    types: {
+      body: {}
+      paramsTuple: []
+      params: {}
+      query: {}
+      response: ExtractResponse<Awaited<ReturnType<import('#app/rundowns/controllers/live_api_controller').default['next']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#app/rundowns/controllers/live_api_controller').default['next']>>>
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#app/rundowns/controllers/live_api_controller').default['next']>>>
+    }
+  }
+  'api.live.stop': {
+    methods: ["POST"]
+    pattern: '/api/live/stop'
+    types: {
+      body: {}
+      paramsTuple: []
+      params: {}
+      query: {}
+      response: ExtractResponse<Awaited<ReturnType<import('#app/rundowns/controllers/live_api_controller').default['stop']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#app/rundowns/controllers/live_api_controller').default['stop']>>>
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#app/rundowns/controllers/live_api_controller').default['stop']>>>
+    }
+  }
   'rundowns.index': {
     methods: ["GET","HEAD"]
     pattern: '/preparation'

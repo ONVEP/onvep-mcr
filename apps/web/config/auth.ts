@@ -2,6 +2,7 @@ import { defineConfig } from '@adonisjs/auth'
 import { sessionGuard, sessionUserProvider } from '@adonisjs/auth/session'
 import type { InferAuthenticators, InferAuthEvents, Authenticators } from '@adonisjs/auth/types'
 import { tokensGuard, tokensUserProvider } from '@adonisjs/auth/access_tokens'
+import { basicAuthGuard, basicAuthUserProvider } from '@adonisjs/auth/basic_auth'
 
 export const afterAuthRedirectRoute = 'dashboard.show'
 export const afterAuthLogoutRedirectRoute = 'marketing.show'
@@ -18,6 +19,11 @@ const authConfig = defineConfig({
     api: tokensGuard({
       provider: tokensUserProvider({
         tokens: 'accessTokens',
+        model: () => import('#users/models/user'),
+      }),
+    }),
+    basic: basicAuthGuard({
+      provider: basicAuthUserProvider({
         model: () => import('#users/models/user'),
       }),
     }),

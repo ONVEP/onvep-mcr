@@ -19,6 +19,7 @@ export default class UserSeeder extends BaseSeeder {
       {
         permissions: [
           PERMISSIONS.liveView,
+          PERMISSIONS.liveOperate,
           PERMISSIONS.rundownsViewList,
           PERMISSIONS.rundownsManage,
         ],

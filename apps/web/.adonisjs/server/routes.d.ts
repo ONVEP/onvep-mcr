@@ -93,6 +93,12 @@ export type ScannedRoutes = {
     'subscribe': { paramsTuple?: []; params?: {} }
     'unsubscribe': { paramsTuple?: []; params?: {} }
     'live.show': { paramsTuple?: []; params?: {} }
+    'live.on_air.store': { paramsTuple?: []; params?: {} }
+    'live.next.store': { paramsTuple?: []; params?: {} }
+    'live.stop.store': { paramsTuple?: []; params?: {} }
+    'live.steps.play': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+    'api.live.next': { paramsTuple?: []; params?: {} }
+    'api.live.stop': { paramsTuple?: []; params?: {} }
     'rundowns.index': { paramsTuple?: []; params?: {} }
     'rundowns.create': { paramsTuple?: []; params?: {} }
     'rundowns.store': { paramsTuple?: []; params?: {} }
@@ -243,6 +249,12 @@ export type ScannedRoutes = {
     'notifications.markAllRead': { paramsTuple?: []; params?: {} }
     'subscribe': { paramsTuple?: []; params?: {} }
     'unsubscribe': { paramsTuple?: []; params?: {} }
+    'live.on_air.store': { paramsTuple?: []; params?: {} }
+    'live.next.store': { paramsTuple?: []; params?: {} }
+    'live.stop.store': { paramsTuple?: []; params?: {} }
+    'live.steps.play': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+    'api.live.next': { paramsTuple?: []; params?: {} }
+    'api.live.stop': { paramsTuple?: []; params?: {} }
     'rundowns.store': { paramsTuple?: []; params?: {} }
     'steps.store': { paramsTuple: [ParamValue]; params: {'rundown_id': ParamValue} }
     'steps.move': { paramsTuple: [ParamValue,ParamValue]; params: {'rundown_id': ParamValue,'id': ParamValue} }

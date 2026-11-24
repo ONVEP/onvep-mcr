@@ -8,4 +8,8 @@ export default class LivePolicy extends BasePolicy {
   async view(currentUser: User): Promise<AuthorizerResponse> {
     return currentUser.hasPermission(PERMISSIONS.liveView)
   }
+
+  async operate(currentUser: User): Promise<AuthorizerResponse> {
+    return currentUser.hasPermission(PERMISSIONS.liveOperate)
+  }
 }

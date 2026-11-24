@@ -1,2 +1,28 @@
 @import 'tailwindcss';
 @import '@workspace/ui/globals.css';
+
+/* Live rundown: the playing step fills its row over its planned duration, then blinks;
+   a step waiting for its hard time fills a bar along its top border. */
+@keyframes live-progress {
+  from {
+    background-size: 0% 100%;
+  }
+  to {
+    background-size: 100% 100%;
+  }
+}
+
+@keyframes live-wait {
+  from {
+    background-size: 0% 4px;
+  }
+  to {
+    background-size: 100% 4px;
+  }
+}
+
+@keyframes live-overrun {
+  50% {
+    opacity: 0.35;
+  }
+}

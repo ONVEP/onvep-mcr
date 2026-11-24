@@ -34,6 +34,14 @@ export default await Env.create(new URL('../', import.meta.url), {
 
   /*
   |----------------------------------------------------------
+  | IANA zone of the rundown wall-clock times (start, hard
+  | times, played times). The process itself runs in TZ=UTC.
+  |----------------------------------------------------------
+  */
+  RUNDOWN_TIMEZONE: Env.schema.string.optional(),
+
+  /*
+  |----------------------------------------------------------
   | Variables for configuring session package
   |----------------------------------------------------------
   */

@@ -1,6 +1,16 @@
 {
   "live": {
-    "title": "Live"
+    "title": "Live",
+    "description": "Rundown on air",
+    "on_air": "On air",
+    "select_placeholder": "Choose the rundown on air",
+    "none": "None",
+    "next": "Next",
+    "stop": "Stop",
+    "empty": "No rundown on air",
+    "empty_description": "Choose a rundown to put it on air.",
+    "action_failed": "Action failed on “{step}”: {error}",
+    "play_step": "Play this step"
   },
   "index": {
     "title": "Preparation",

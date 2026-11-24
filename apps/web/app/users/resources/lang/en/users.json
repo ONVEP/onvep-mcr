@@ -295,6 +295,7 @@
     "networkDrivesUpdate": "Edit network drives",
     "networkDrivesDelete": "Delete network drives",
     "liveView": "View the live page",
+    "liveOperate": "Operate the on-air rundown",
     "rundownsViewList": "View rundowns",
     "rundownsManage": "Manage rundowns and steps",
     "rundownsManageStepTypes": "Manage step types",

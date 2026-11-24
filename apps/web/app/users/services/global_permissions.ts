@@ -7,6 +7,7 @@ export type GlobalPermissions = {
   manageNetworkDrives: boolean
   manageRoles: boolean
   viewLive: boolean
+  operateLive: boolean
   viewRundowns: boolean
   manageRundowns: boolean
   manageStepTypes: boolean
@@ -24,6 +25,7 @@ export const EMPTY_GLOBAL_PERMISSIONS: GlobalPermissions = {
   manageNetworkDrives: false,
   manageRoles: false,
   viewLive: false,
+  operateLive: false,
   viewRundowns: false,
   manageRundowns: false,
   manageStepTypes: false,
@@ -41,6 +43,7 @@ export async function globalPermissions(user: User | undefined): Promise<GlobalP
     manageUsers: await user.hasPermission(PERMISSIONS.usersViewList),
     manageTokens: await user.hasPermission(PERMISSIONS.tokensViewList),
     viewLive: await user.hasPermission(PERMISSIONS.liveView),
+    operateLive: await user.hasPermission(PERMISSIONS.liveOperate),
     viewRundowns: await user.hasPermission(PERMISSIONS.rundownsViewList),
     manageRundowns: await user.hasPermission(PERMISSIONS.rundownsManage),
     manageStepTypes: await user.hasPermission(PERMISSIONS.rundownsManageStepTypes),
