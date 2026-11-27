@@ -58,6 +58,9 @@ function errorField(error: ErrorObject) {
  */
 export class ValidatorRegistry {
   #validators: CompiledValidator[] = []
+  /** Set by the engine (e.g. timer schemas), not stored nor listed */
+  #builtIn: CompiledValidator[] = []
+  #builtInCache = new Map<JsonObject, ValidateFunction>()
 
   async reload() {
     const rows = await ContextValidator.query().where('enabled', true).orderBy('path')
@@ -66,6 +69,17 @@ export class ValidatorRegistry {
       pattern: parsePath(row.path),
       validate: ajv.compile(row.schema),
     }))
+  }
+
+  setBuiltIn(validators: { pattern: PathSegments; schema: JsonObject }[]) {
+    this.#builtIn = validators.map(({ pattern, schema }) => {
+      let validate = this.#builtInCache.get(schema)
+      if (!validate) {
+        validate = createAjv().compile(schema)
+        this.#builtInCache.set(schema, validate)
+      }
+      return { pattern, validate }
+    })
   }
 
   list() {
@@ -134,7 +148,7 @@ export class ValidatorRegistry {
   validate(context: JsonObject, changes: PathSegments[]) {
     const failures: ContextValidationError[] = []
 
-    for (const { pattern, validate } of this.#validators) {
+    for (const { pattern, validate } of [...this.#builtIn, ...this.#validators]) {
       if (!changes.some((change) => isRelated(pattern, change))) continue
 
       for (const path of expandPattern(context, pattern)) {

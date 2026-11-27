@@ -299,6 +299,21 @@ export class StepSchema extends BaseModel {
   declare waitUntil: string | null
 }
 
+export class TimerControlSchema extends BaseModel {
+  static $columns = ['createdAt', 'id', 'key', 'path', 'updatedAt'] as const
+  $columns = TimerControlSchema.$columns
+  @column.dateTime({ autoCreate: true })
+  declare createdAt: DateTime | null
+  @column({ isPrimary: true })
+  declare id: number
+  @column()
+  declare key: string
+  @column()
+  declare path: string
+  @column.dateTime({ autoCreate: true, autoUpdate: true })
+  declare updatedAt: DateTime | null
+}
+
 export class UserRoleSchema extends BaseModel {
   static $columns = ['createdAt', 'id', 'roleId', 'userId'] as const
   $columns = UserRoleSchema.$columns

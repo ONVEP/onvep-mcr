@@ -3,6 +3,7 @@ import transmit from '@adonisjs/transmit/services/main'
 
 const ContextController = () => import('#context/controllers/context_controller')
 const MutatorsController = () => import('#context/controllers/mutators_controller')
+const TimersController = () => import('#context/controllers/timers_controller')
 const ValidatorsController = () => import('#context/controllers/validators_controller')
 const VersionsController = () => import('#context/controllers/versions_controller')
 
@@ -37,6 +38,19 @@ router
 // Separate prefix: under /mutators, a "state" segment would collide with mutator folders.
 router.put('/mutator-states/*', [MutatorsController, 'toggle']).as('mutator_states.update')
 router.post('/mutator-runs/*', [MutatorsController, 'run']).as('mutator_runs.store')
+
+router
+  .group(() => {
+    router.get('/', [TimersController, 'index']).as('index')
+    router.put('/:path', [TimersController, 'update']).as('update')
+    router.delete('/:path', [TimersController, 'destroy']).as('destroy')
+    router.post('/:path/start', [TimersController, 'start']).as('start')
+    router.post('/:path/pause', [TimersController, 'pause']).as('pause')
+    router.post('/:path/reset', [TimersController, 'reset']).as('reset')
+    router.post('/:path/add', [TimersController, 'add']).as('add')
+  })
+  .prefix('/timers')
+  .as('timers')
 
 router
   .group(() => {

@@ -1,3 +1,4 @@
+import logger from '@adonisjs/core/services/logger'
 import type transmitService from '@adonisjs/transmit/services/main'
 import type { ContextConfig } from '#context/define_config'
 import InvalidPathException from '#context/exceptions/invalid_path_exception'
@@ -19,8 +20,11 @@ import {
   setAt,
   unsetAt,
 } from '#context/lib/path'
+import type { TimerSettings } from '#context/lib/timer'
+import { addToTimer, createTimer, pauseTimer, resetTimer, startTimer } from '#context/lib/timer'
 import type { ContextStore } from '#context/services/context_store'
 import type { Mutator, MutatorRegistry } from '#context/services/mutator_registry'
+import type { TimerRegistry } from '#context/services/timer_registry'
 import type { ValidatorRegistry } from '#context/services/validator_registry'
 
 export const CHANNEL_PREFIX = 'context'
@@ -75,12 +79,15 @@ export class ContextEngine {
   /** Committed context — deep-frozen so neither readers nor mutators can alter it */
   #context: JsonObject = deepFreeze({})
   #queue: Promise<unknown> = Promise.resolve()
+  #tickTimer: NodeJS.Timeout | null = null
+  #shutdown = false
 
   constructor(
     private config: ContextConfig,
     private store: ContextStore,
     readonly mutators: MutatorRegistry,
     readonly validators: ValidatorRegistry,
+    readonly timers: TimerRegistry,
     private transmit: typeof transmitService
   ) {}
 
@@ -89,6 +96,14 @@ export class ContextEngine {
     this.#context = deepFreeze(persisted ?? structuredClone(this.config.initialContext))
     await this.mutators.reload()
     await this.validators.reload()
+    await this.#reloadTimers()
+    // The persisted `time_text` dates from the last write.
+    void this.#tick()
+  }
+
+  shutdown() {
+    this.#shutdown = true
+    if (this.#tickTimer) clearTimeout(this.#tickTimer)
   }
 
   get(path: string): JsonValue | undefined {
@@ -172,6 +187,110 @@ export class ContextEngine {
     })
   }
 
+  listTimers() {
+    return this.timers.all().map((path) => ({ path, value: this.get(path) }))
+  }
+
+  /**
+   * Declares a timer and writes it at `path`. Redeclaring keeps its
+   * start/pause times and replaces its settings.
+   */
+  declareTimer(path: string, settings: TimerSettings) {
+    return this.#serialize(async () => {
+      const wasDeclared = this.timers.has(path)
+      await this.timers.add(path)
+      this.#syncTimers()
+      try {
+        return await this.#commit(path, (draft, segments) => {
+          const previous = wasDeclared ? getAt(draft, segments) : undefined
+          setAt(draft, segments, createTimer(settings, previous))
+          return draft
+        })
+      } catch (error) {
+        if (!wasDeclared) await this.#reloadTimers(() => this.timers.remove(path))
+        throw error
+      }
+    })
+  }
+
+  /** Forgets the timer and removes its value from the context */
+  removeTimer(path: string) {
+    return this.#serialize(async () => {
+      this.timers.assertDeclared(path)
+      await this.timers.remove(path)
+      this.#syncTimers()
+      try {
+        return await this.#commit(path, (draft, segments) => {
+          unsetAt(draft, segments)
+          return draft
+        })
+      } catch (error) {
+        await this.#reloadTimers(() => this.timers.add(path))
+        throw error
+      }
+    })
+  }
+
+  startTimer(path: string) {
+    return this.#updateTimer(path, startTimer)
+  }
+
+  pauseTimer(path: string) {
+    return this.#updateTimer(path, pauseTimer)
+  }
+
+  resetTimer(path: string) {
+    return this.#updateTimer(path, resetTimer)
+  }
+
+  addToTimer(path: string, milliseconds: number) {
+    return this.#updateTimer(path, (timer, now) => addToTimer(timer, now, milliseconds))
+  }
+
+  #updateTimer(path: string, change: (timer: JsonObject, now: number) => JsonObject) {
+    this.timers.assertDeclared(path)
+    return this.#update(path, (draft, segments) => {
+      const timer = getAt(draft, segments)
+      if (!isPlainObject(timer)) throw new PathNotFoundException(path)
+      setAt(draft, segments, change(timer, this.timers.now()))
+      return draft
+    })
+  }
+
+  async #reloadTimers(change?: () => Promise<void>) {
+    await change?.()
+    await this.timers.reload()
+    this.#syncTimers()
+  }
+
+  #syncTimers() {
+    this.validators.setBuiltIn(this.timers.validators())
+  }
+
+  /**
+   * Refreshes every timer, at the instant the earliest running one changes
+   * its text rather than on a fixed interval, to stay on its second boundaries.
+   */
+  #scheduleTick() {
+    if (this.#tickTimer) clearTimeout(this.#tickTimer)
+    this.#tickTimer = null
+    if (this.#shutdown) return
+    const delay = this.timers.nextChangeIn(this.#context)
+    if (delay === null) return
+    this.#tickTimer = setTimeout(() => void this.#tick(), delay)
+    this.#tickTimer.unref()
+  }
+
+  async #tick() {
+    const mutator = this.timers.mutator()
+    if (!mutator || this.#shutdown) return
+    try {
+      await this.#update('', (draft) => draft, {}, mutator)
+    } catch (error) {
+      logger.error({ err: error }, 'Refreshing the timers failed')
+    }
+  }
+
   listVersions(page: number, perPage: number) {
     return this.store.paginate(page, perPage)
   }
@@ -198,32 +317,51 @@ export class ContextEngine {
     options: UpdateOptions = {},
     forced?: Mutator
   ): Promise<ContextUpdate> {
+    return this.#serialize(() => this.#commit(path, operation, options, forced))
+  }
+
+  /** The update pipeline, to be called inside `#serialize` */
+  async #commit(
+    path: string,
+    operation: Operation,
+    options: UpdateOptions = {},
+    forced?: Mutator
+  ): Promise<ContextUpdate> {
     const segments = parsePath(path)
-    return this.#serialize(async () => {
-      const previous = this.#context
-      let next = operation(structuredClone(previous), segments)
+    const previous = this.#context
+    let next = operation(structuredClone(previous), segments)
 
-      if (!options.bypassMutators && (forced || diffPaths(previous, next).length > 0)) {
-        next = await this.#runMutators(previous, next, forced)
-      }
+    if (!options.bypassMutators && (forced || diffPaths(previous, next).length > 0)) {
+      next = await this.#runMutators(previous, next, forced)
+    }
 
-      const changes = diffPaths(previous, next)
-      let version: number | undefined
-      if (changes.length > 0) {
-        this.validators.validate(next, changes)
+    const changes = diffPaths(previous, next)
+    let version: number | undefined
+    if (changes.length > 0) {
+      this.validators.validate(next, changes)
+      if (!this.#isTimeTextOnly(changes)) {
         const saved = await this.store.save(next)
         version = saved.id
-        this.#context = deepFreeze(next)
-        this.#broadcast(previous, this.#context, changes)
       }
+      this.#context = deepFreeze(next)
+      this.#broadcast(previous, this.#context, changes)
+    }
 
-      return {
-        path,
-        value: getAt(this.#context, segments),
-        changes: changes.map(formatPath),
-        version,
-      }
-    })
+    return {
+      path,
+      value: getAt(this.#context, segments),
+      changes: changes.map(formatPath),
+      version,
+    }
+  }
+
+  /**
+   * A timer ticking only rewrites its `time_text`, derived from persisted
+   * fields: not worth a version every second. The next write persists it.
+   */
+  #isTimeTextOnly(changes: PathSegments[]) {
+    const timeTexts = new Set(this.timers.all().map((path) => formatPath([path, 'time_text'])))
+    return changes.every((change) => timeTexts.has(formatPath(change)))
   }
 
   /**
@@ -235,7 +373,10 @@ export class ContextEngine {
    * runs in the first pass whatever changed.
    */
   async #runMutators(previous: JsonObject, draft: JsonObject, forced?: Mutator) {
-    const mutators = this.mutators.all().filter((mutator) => mutator.enabled || mutator === forced)
+    const timers = this.timers.mutator()
+    const mutators = [...(timers ? [timers] : []), ...this.mutators.all()].filter(
+      (mutator) => mutator.enabled || mutator === forced
+    )
     const lastSeen = new Map<Mutator, JsonObject>()
     let next = draft
     let ranInPreviousPass: string[] = []
@@ -338,7 +479,8 @@ export class ContextEngine {
 
   #serialize<T>(task: () => Promise<T>): Promise<T> {
     const run = this.#queue.then(task, task)
-    this.#queue = run.catch(() => {})
+    // Whatever the update did, a timer may have started, stopped or ticked.
+    this.#queue = run.catch(() => {}).then(() => this.#scheduleTick())
     return run
   }
 }

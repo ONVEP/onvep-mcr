@@ -85,13 +85,13 @@ module.exports = function (RED) {
       for (const listener of statusListeners) listener(value)
     }
 
-    node.request = async (method, path, value) => {
+    const send = async (method, url, payload) => {
       const init = { method, headers: { accept: 'application/json' } }
-      if (value !== undefined) {
+      if (payload !== undefined) {
         init.headers['content-type'] = 'application/json'
-        init.body = JSON.stringify({ value })
+        init.body = JSON.stringify(payload)
       }
-      const response = await fetchFrom(node.url, `/context/${encodeURIComponent(path)}`, init)
+      const response = await fetchFrom(node.url, url, init)
       const body = await response.json().catch(() => null)
       if (!response.ok) {
         const error = new Error(body?.message ?? `Context engine responded ${response.status}`)
@@ -100,6 +100,17 @@ module.exports = function (RED) {
         throw error
       }
       return body
+    }
+
+    node.request = (method, path, value) =>
+      send(method, `/context/${encodeURIComponent(path)}`, value === undefined ? undefined : { value })
+
+    /** `declare` (with its settings), `delete`, `start`, `pause` or `reset` the timer at `path`. */
+    node.timer = (action, path, settings) => {
+      const url = `/timers/${encodeURIComponent(path)}`
+      if (action === 'declare') return send('PUT', url, settings ?? {})
+      if (action === 'delete') return send('DELETE', url)
+      return send('POST', `${url}/${action}`)
     }
 
     const sendSubscribe = async (channel) => {
@@ -297,4 +308,53 @@ module.exports = function (RED) {
     })
   }
   RED.nodes.registerType('context set', ContextSetNode)
+  // --- context timer: controls a timer declared in the engine -----------------------------------
+
+  const TIMER_ACTIONS = ['declare', 'start', 'pause', 'reset', 'delete']
+
+  /** "PT5M, PT30S" → ["PT5M", "PT30S"]; empty: no countdown, the timer counts up. */
+  function parseDurations(text) {
+    const durations = String(text ?? '')
+      .split(',')
+      .map((item) => item.trim())
+      .filter(Boolean)
+    return durations.length ? durations : null
+  }
+
+  function ContextTimerNode(config) {
+    RED.nodes.createNode(this, config)
+    const node = this
+    const engine = RED.nodes.getNode(config.engine)
+
+    node.on('input', async (msg, send, done) => {
+      if (!engine) return done(new Error('No context engine configured'))
+      const action = config.action === 'msg' ? msg.action : config.action
+      if (!TIMER_ACTIONS.includes(action)) {
+        return done(new Error(`Unknown timer action "${action}" (${TIMER_ACTIONS.join(', ')})`))
+      }
+
+      const path = pathFor(config, msg)
+      const settings =
+        typeof msg.payload === 'object' && msg.payload !== null && !Array.isArray(msg.payload)
+          ? msg.payload
+          : {
+              countdownDurations: parseDurations(config.durations),
+              loop: Boolean(config.loop),
+              autoStop: Boolean(config.autoStop),
+            }
+      try {
+        const body = await engine.timer(action, path, action === 'declare' ? settings : undefined)
+        msg.path = path
+        msg.payload = body.value
+        msg.changes = body.changes
+        msg.version = body.version
+        send(msg)
+        done()
+      } catch (error) {
+        // E_TIMER_NOT_FOUND, E_CONTEXT_VALIDATION… in msg.error.code for a catch node.
+        done(error)
+      }
+    })
+  }
+  RED.nodes.registerType('context timer', ContextTimerNode)
 }

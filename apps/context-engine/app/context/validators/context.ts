@@ -29,3 +29,15 @@ export const validatorDefinitionValidator = vine.create({
 export const enabledValidator = vine.create({
   enabled: vine.boolean(),
 })
+
+/** Negative to move the timer backward */
+export const timerAddValidator = vine.create({
+  milliseconds: vine.number().withoutDecimals(),
+})
+
+/** Durations are ISO 8601 (e.g. PT5M); their format is checked by the timer schema */
+export const timerSettingsValidator = vine.create({
+  countdownDurations: vine.array(vine.string()).nullable().optional(),
+  loop: vine.boolean().optional(),
+  autoStop: vine.boolean().optional(),
+})

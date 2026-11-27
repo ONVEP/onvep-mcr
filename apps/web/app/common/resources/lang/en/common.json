@@ -16,6 +16,7 @@
       "context": "Context",
       "mutators": "Mutators",
       "validators": "Validators",
+      "contextTimers": "Timers",
       "contextVersions": "History",
       "layers": "Layers",
       "cssVariables": "Custom CSS",

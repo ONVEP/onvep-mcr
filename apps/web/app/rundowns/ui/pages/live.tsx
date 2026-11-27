@@ -22,6 +22,9 @@ import useCan from '#common/ui/hooks/use_can'
 import { useTranslation } from '#common/ui/hooks/use_translation'
 import { urlFor } from '~/app/client'
 
+import type { ContextTimer } from '#context/types/engine'
+import { TimersColumn } from '#context/ui/components/timers_column'
+
 import type { LiveState } from '#rundowns/types/live'
 import { formatDuration } from '#rundowns/ui/components/duration'
 import { useLiveChannel } from '#rundowns/ui/hooks/use_live_channel'
@@ -35,6 +38,9 @@ type PageProps = InertiaProps<{
   rundown: Data.Rundowns.Rundown.Variants['forShow'] | null
   steps: StepRow[]
   rundowns: Data.Rundowns.Rundown.Variants['forList'][]
+  /** null when the context engine is unreachable */
+  timers: (ContextTimer & { key: string })[] | null
+  engineUrl: string
 }>
 
 const NONE = 'none'
@@ -117,7 +123,7 @@ function progressStyle(
   }
 }
 
-export default function LivePage({ live, rundown, steps, rundowns }: PageProps) {
+export default function LivePage({ live, rundown, steps, rundowns, timers, engineUrl }: PageProps) {
   const { t } = useTranslation()
   const { operateLive: canOperate } = useCan()
   useLiveChannel(live.seq)
@@ -298,78 +304,93 @@ export default function LivePage({ live, rundown, steps, rundowns }: PageProps) 
           )}
         </Heading>
 
-        {rundown ? (
-          // Bottom padding keeps the last rows clear of the floating controls.
-          <div className="flex-1 overflow-auto px-1 pt-1 pb-28">
-            <DataTable
-              columns={columns}
-              data={steps}
-              t={t}
-              pagination={false}
-              showEmptyRow={false}
-              getRowProps={(row) => {
-                const step = row.original
-                const isCurrent = step.id === current?.id
-                const tint = `color-mix(in srgb, ${step.stepType.color} 12%, transparent)`
-                return {
-                  className: cn(
-                    step.waitUntil !== null && 'border-t-2 border-t-primary',
-                    // Dimmed so the wait bar drawn under it stands out.
-                    step.id === wait?.stepId && 'border-t-primary/30',
-                    // Already played or skipped: behind the current step, or the one up next.
-                    row.index < (currentIndex === -1 ? upNextIndex : currentIndex) && 'opacity-50',
-                    isCurrent && 'font-semibold',
-                    currentIndex === -1 &&
-                      row.index === upNextIndex &&
-                      'shadow-[inset_4px_0_0_var(--color-primary)]'
-                  ),
-                  style: {
-                    backgroundColor: tint,
-                    // Waiting for the next step's hard time is expected: no blink meanwhile.
-                    ...(isCurrent &&
-                      progressStyle(
-                        step.stepType.color,
-                        step.plannedDuration,
-                        elapsed,
-                        overrun && live.hardStart === null
-                      )),
-                    ...(step.id === wait?.stepId && waitStyle(wait)),
-                  },
-                }
-              }}
-            />
-          </div>
-        ) : (
-          <div className="flex flex-1 flex-col items-center justify-center gap-2 text-center">
-            <Radio className="text-muted-foreground" size={32} />
-            <p className="font-medium">{t('rundowns.live.empty')}</p>
-            <p className="text-sm text-muted-foreground">{t('rundowns.live.empty_description')}</p>
-          </div>
-        )}
+        <div className="flex min-h-0 flex-1 gap-4">
+          {/* Positions the floating controls over the rundown, clear of the timers column. */}
+          <div className="relative flex min-w-0 flex-1 flex-col">
+            {rundown ? (
+              // Bottom padding keeps the last rows clear of the floating controls.
+              <div className="flex-1 overflow-auto px-1 pt-1 pb-28">
+                <DataTable
+                  columns={columns}
+                  data={steps}
+                  t={t}
+                  pagination={false}
+                  showEmptyRow={false}
+                  getRowProps={(row) => {
+                    const step = row.original
+                    const isCurrent = step.id === current?.id
+                    const tint = `color-mix(in srgb, ${step.stepType.color} 12%, transparent)`
+                    return {
+                      className: cn(
+                        step.waitUntil !== null && 'border-t-2 border-t-primary',
+                        // Dimmed so the wait bar drawn under it stands out.
+                        step.id === wait?.stepId && 'border-t-primary/30',
+                        // Already played or skipped: behind the current step, or the one up next.
+                        row.index < (currentIndex === -1 ? upNextIndex : currentIndex) &&
+                          'opacity-50',
+                        isCurrent && 'font-semibold',
+                        currentIndex === -1 &&
+                          row.index === upNextIndex &&
+                          'shadow-[inset_4px_0_0_var(--color-primary)]'
+                      ),
+                      style: {
+                        backgroundColor: tint,
+                        // Waiting for the next step's hard time is expected: no blink meanwhile.
+                        ...(isCurrent &&
+                          progressStyle(
+                            step.stepType.color,
+                            step.plannedDuration,
+                            elapsed,
+                            overrun && live.hardStart === null
+                          )),
+                        ...(step.id === wait?.stepId && waitStyle(wait)),
+                      },
+                    }
+                  }}
+                />
+              </div>
+            ) : (
+              <div className="flex flex-1 flex-col items-center justify-center gap-2 text-center">
+                <Radio className="text-muted-foreground" size={32} />
+                <p className="font-medium">{t('rundowns.live.empty')}</p>
+                <p className="text-sm text-muted-foreground">
+                  {t('rundowns.live.empty_description')}
+                </p>
+              </div>
+            )}
 
-        {canOperate && (
-          <div className="fixed right-6 bottom-6 z-20 flex gap-4">
-            <Button
-              variant="destructive"
-              size="lg"
-              className="h-16 px-8 text-lg"
-              disabled={live.currentStepId === null && live.hardStart === null}
-              onClick={() => post('live.stop.store')}
-            >
-              <Square className="size-6" />
-              {t('rundowns.live.stop')}
-            </Button>
-            <Button
-              size="lg"
-              className="h-16 px-8 text-lg"
-              disabled={live.rundownId === null}
-              onClick={() => post('live.next.store')}
-            >
-              <SkipForward className="size-6" />
-              {t('rundowns.live.next')}
-            </Button>
+            {canOperate && (
+              <div className="absolute right-6 bottom-6 z-20 flex gap-4">
+                <Button
+                  variant="destructive"
+                  size="lg"
+                  className="h-16 px-8 text-lg"
+                  disabled={live.currentStepId === null && live.hardStart === null}
+                  onClick={() => post('live.stop.store')}
+                >
+                  <Square className="size-6" />
+                  {t('rundowns.live.stop')}
+                </Button>
+                <Button
+                  size="lg"
+                  className="h-16 px-8 text-lg"
+                  disabled={live.rundownId === null}
+                  onClick={() => post('live.next.store')}
+                >
+                  <SkipForward className="size-6" />
+                  {t('rundowns.live.next')}
+                </Button>
+              </div>
+            )}
           </div>
-        )}
+
+          <TimersColumn
+            timers={timers}
+            engineUrl={engineUrl}
+            canOperate={canOperate}
+            className="hidden pt-1 lg:flex"
+          />
+        </div>
       </Main>
     </AuthenticatedLayout>
   )

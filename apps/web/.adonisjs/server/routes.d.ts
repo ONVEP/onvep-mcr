@@ -79,9 +79,18 @@ export type ScannedRoutes = {
     'context.validators.update': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'context.validators.destroy': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'context.validators.state.update': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+    'context.timers.index': { paramsTuple?: []; params?: {} }
+    'context.timers.store': { paramsTuple?: []; params?: {} }
+    'context.timers.update': { paramsTuple: [ParamValue]; params: {'key': ParamValue} }
+    'context.timers.destroy': { paramsTuple: [ParamValue]; params: {'key': ParamValue} }
+    'context.timers.key.update': { paramsTuple: [ParamValue]; params: {'key': ParamValue} }
     'context.versions.index': { paramsTuple?: []; params?: {} }
     'context.versions.show': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'context.versions.restore': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+    'timers.show': { paramsTuple: [ParamValue]; params: {'key': ParamValue} }
+    'timers.start': { paramsTuple: [ParamValue]; params: {'key': ParamValue} }
+    'timers.pause': { paramsTuple: [ParamValue]; params: {'key': ParamValue} }
+    'timers.reset': { paramsTuple: [ParamValue]; params: {'key': ParamValue} }
     'transfer.index': { paramsTuple?: []; params?: {} }
     'transfer.export': { paramsTuple?: []; params?: {} }
     'transfer.import': { paramsTuple?: []; params?: {} }
@@ -160,8 +169,10 @@ export type ScannedRoutes = {
     'context.mutators.show': { paramsTuple: [ParamValue]; params: {'name': ParamValue} }
     'context.validators.index': { paramsTuple?: []; params?: {} }
     'context.validators.show': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+    'context.timers.index': { paramsTuple?: []; params?: {} }
     'context.versions.index': { paramsTuple?: []; params?: {} }
     'context.versions.show': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+    'timers.show': { paramsTuple: [ParamValue]; params: {'key': ParamValue} }
     'transfer.index': { paramsTuple?: []; params?: {} }
     'notifications.index': { paramsTuple?: []; params?: {} }
     'event_stream': { paramsTuple?: []; params?: {} }
@@ -208,8 +219,10 @@ export type ScannedRoutes = {
     'context.mutators.show': { paramsTuple: [ParamValue]; params: {'name': ParamValue} }
     'context.validators.index': { paramsTuple?: []; params?: {} }
     'context.validators.show': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+    'context.timers.index': { paramsTuple?: []; params?: {} }
     'context.versions.index': { paramsTuple?: []; params?: {} }
     'context.versions.show': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+    'timers.show': { paramsTuple: [ParamValue]; params: {'key': ParamValue} }
     'transfer.index': { paramsTuple?: []; params?: {} }
     'notifications.index': { paramsTuple?: []; params?: {} }
     'event_stream': { paramsTuple?: []; params?: {} }
@@ -241,7 +254,11 @@ export type ScannedRoutes = {
     'context.mutators.store': { paramsTuple?: []; params?: {} }
     'context.mutators.run.store': { paramsTuple: [ParamValue]; params: {'name': ParamValue} }
     'context.validators.store': { paramsTuple?: []; params?: {} }
+    'context.timers.store': { paramsTuple?: []; params?: {} }
     'context.versions.restore': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+    'timers.start': { paramsTuple: [ParamValue]; params: {'key': ParamValue} }
+    'timers.pause': { paramsTuple: [ParamValue]; params: {'key': ParamValue} }
+    'timers.reset': { paramsTuple: [ParamValue]; params: {'key': ParamValue} }
     'transfer.export': { paramsTuple?: []; params?: {} }
     'transfer.import': { paramsTuple?: []; params?: {} }
     'notifications.markRead': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
@@ -278,6 +295,8 @@ export type ScannedRoutes = {
     'context.mutators.state.update': { paramsTuple: [ParamValue]; params: {'name': ParamValue} }
     'context.validators.update': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'context.validators.state.update': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+    'context.timers.update': { paramsTuple: [ParamValue]; params: {'key': ParamValue} }
+    'context.timers.key.update': { paramsTuple: [ParamValue]; params: {'key': ParamValue} }
     'rundowns.update': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'steps.update': { paramsTuple: [ParamValue,ParamValue]; params: {'rundown_id': ParamValue,'id': ParamValue} }
     'step_actions.update': { paramsTuple: [ParamValue,ParamValue,ParamValue]; params: {'rundown_id': ParamValue,'step_id': ParamValue,'id': ParamValue} }
@@ -306,6 +325,7 @@ export type ScannedRoutes = {
     'context.values.destroy': { paramsTuple?: []; params?: {} }
     'context.mutators.destroy': { paramsTuple: [ParamValue]; params: {'name': ParamValue} }
     'context.validators.destroy': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+    'context.timers.destroy': { paramsTuple: [ParamValue]; params: {'key': ParamValue} }
     'rundowns.destroy': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'steps.destroy': { paramsTuple: [ParamValue,ParamValue]; params: {'rundown_id': ParamValue,'id': ParamValue} }
     'step_actions.destroy': { paramsTuple: [ParamValue,ParamValue,ParamValue]; params: {'rundown_id': ParamValue,'step_id': ParamValue,'id': ParamValue} }

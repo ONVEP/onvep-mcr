@@ -61,13 +61,33 @@ export class ContextEngine {
     }
   }
 
-  async request(method, path, value) {
+  request(method, path, value) {
+    return this.#send(
+      method,
+      `/context/${encodeURIComponent(path)}`,
+      value === undefined ? undefined : { value }
+    )
+  }
+
+  /**
+   * `declare` (body: its settings), `add` (body: `{ milliseconds }`), `delete`, `start`, `pause`
+   * or `reset` the timer at `path`.
+   */
+  timer(command, path, body) {
+    const url = `/timers/${encodeURIComponent(path)}`
+    if (command === 'declare') return this.#send('PUT', url, body ?? {})
+    if (command === 'add') return this.#send('POST', `${url}/add`, body)
+    if (command === 'delete') return this.#send('DELETE', url)
+    return this.#send('POST', `${url}/${command}`)
+  }
+
+  async #send(method, url, payload) {
     const init = { method, headers: { accept: 'application/json' } }
-    if (value !== undefined) {
+    if (payload !== undefined) {
       init.headers['content-type'] = 'application/json'
-      init.body = JSON.stringify({ value })
+      init.body = JSON.stringify(payload)
     }
-    const response = await this.#fetch(`/context/${encodeURIComponent(path)}`, init)
+    const response = await this.#fetch(url, init)
     const body = await response.json().catch(() => null)
     if (!response.ok) {
       const error = new Error(body?.message ?? `Context engine responded ${response.status}`)

@@ -9,6 +9,9 @@ const {
   MutatorRuns,
   MutatorStates,
   Mutators,
+  TimerControls,
+  TimerKeys,
+  Timers,
   ValidatorStates,
   Validators,
   Versions,
@@ -42,6 +45,12 @@ router
       .put('/validators/:id/state', [ValidatorStates, 'update'])
       .as('context.validators.state.update')
 
+    router.get('/timers', [Timers, 'index']).as('context.timers.index')
+    router.post('/timers', [Timers, 'store']).as('context.timers.store')
+    router.put('/timers/:key', [Timers, 'update']).as('context.timers.update')
+    router.delete('/timers/:key', [Timers, 'destroy']).as('context.timers.destroy')
+    router.put('/timers/:key/key', [TimerKeys, 'update']).as('context.timers.key.update')
+
     router.get('/versions', [Versions, 'index']).as('context.versions.index')
     router.get('/versions/:id', [Versions, 'show']).as('context.versions.show')
     router.post('/versions/:id/restore', [Versions, 'restore']).as('context.versions.restore')
@@ -49,3 +58,14 @@ router
   .prefix('/context')
   .where('id', router.matchers.number())
   .middleware(middleware.auth())
+
+// Public: the key is the only authorization, so operators control timers from a phone.
+router
+  .group(() => {
+    router.get('/:key', [TimerControls, 'show']).as('show')
+    router.post('/:key/start', [TimerControls, 'start']).as('start')
+    router.post('/:key/pause', [TimerControls, 'pause']).as('pause')
+    router.post('/:key/reset', [TimerControls, 'reset']).as('reset')
+  })
+  .prefix('/timers')
+  .as('timers')

@@ -3,6 +3,7 @@ import type { ContextConfig } from '#context/define_config'
 import { ContextEngine } from '#context/services/context_engine'
 import { ContextStore } from '#context/services/context_store'
 import { MutatorRegistry } from '#context/services/mutator_registry'
+import { TimerRegistry } from '#context/services/timer_registry'
 import { ValidatorRegistry } from '#context/services/validator_registry'
 
 export default class ContextProvider {
@@ -20,6 +21,7 @@ export default class ContextProvider {
         // Resolved lazily so `drive.fake()` in tests swaps the disk
         new MutatorRegistry(() => drive.use(config.mutatorsDisk)),
         new ValidatorRegistry(),
+        new TimerRegistry(),
         transmit
       )
     })
@@ -31,5 +33,11 @@ export default class ContextProvider {
     if (this.app.getEnvironment() !== 'web') return
     const engine = await this.app.container.make(ContextEngine)
     await engine.boot()
+  }
+
+  async shutdown() {
+    if (this.app.getEnvironment() !== 'web') return
+    const engine = await this.app.container.make(ContextEngine)
+    engine.shutdown()
   }
 }

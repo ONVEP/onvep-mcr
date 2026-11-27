@@ -223,3 +223,117 @@
     and its message in <code>msg.error.message</code>.
   </p>
 </script>
+
+<!-- context timer ---------------------------------------------------------------------------- -->
+<script type="text/javascript">
+  RED.nodes.registerType('context timer', {
+    category: 'context engine',
+    color: '#7dd3fc',
+    defaults: {
+      name: { value: '' },
+      engine: { value: '', type: 'context-engine', required: true },
+      path: { value: '' },
+      action: { value: 'start' },
+      durations: { value: '' },
+      loop: { value: false },
+      autoStop: { value: false },
+    },
+    inputs: 1,
+    outputs: 1,
+    icon: 'timer.svg',
+    align: 'right',
+    paletteLabel: 'context timer',
+    label: function () {
+      return this.name || 'timer ' + (this.action === 'msg' ? 'msg.action' : this.action) + ' ' + (this.path || 'msg.path')
+    },
+    oneditprepare: function () {
+      $('#node-input-action')
+        .on('change', function () {
+          $('.context-timer-settings').toggle($(this).val() === 'declare' || $(this).val() === 'msg')
+        })
+        .trigger('change')
+    },
+  })
+</script>
+
+<script type="text/html" data-template-name="context timer">
+  <div class="form-row">
+    <label for="node-input-engine"><i class="fa fa-server"></i> Engine</label>
+    <input type="text" id="node-input-engine" />
+  </div>
+  <div class="form-row">
+    <label for="node-input-action"><i class="fa fa-wrench"></i> Action</label>
+    <select id="node-input-action">
+      <option value="declare">declare: create the timer, or change its settings</option>
+      <option value="start">start: start, or resume after a pause</option>
+      <option value="pause">pause</option>
+      <option value="reset">reset: stop</option>
+      <option value="delete">delete: remove the timer</option>
+      <option value="msg">from msg.action</option>
+    </select>
+  </div>
+  <div class="form-row">
+    <label for="node-input-path"><i class="fa fa-sitemap"></i> Path</label>
+    <input type="text" id="node-input-path" placeholder="empty: msg.path, else msg.topic" />
+  </div>
+  <div class="form-row context-timer-settings">
+    <label for="node-input-durations"><i class="fa fa-hourglass-half"></i> Durations</label>
+    <input type="text" id="node-input-durations" placeholder="PT5M, PT30S (empty: counts up)" />
+  </div>
+  <div class="form-row context-timer-settings">
+    <label>&nbsp;</label>
+    <label for="node-input-loop" style="width: auto">
+      <input type="checkbox" id="node-input-loop" style="display: inline-block; width: auto; vertical-align: top" />
+      Loop through the durations
+    </label>
+  </div>
+  <div class="form-row context-timer-settings">
+    <label>&nbsp;</label>
+    <label for="node-input-autoStop" style="width: auto">
+      <input type="checkbox" id="node-input-autoStop" style="display: inline-block; width: auto; vertical-align: top" />
+      Stop at 0:00 after the last duration (else counts up)
+    </label>
+  </div>
+  <div class="form-row">
+    <label for="node-input-name"><i class="fa fa-tag"></i> Name</label>
+    <input type="text" id="node-input-name" />
+  </div>
+</script>
+
+<script type="text/html" data-help-name="context timer">
+  <p>Declares, starts, pauses, resets or deletes a timer of the context engine.</p>
+  <p>
+    A timer is an object in the context: <code>start_time</code>, <code>pause_time</code>,
+    <code>countdown_durations</code>, <code>loop</code>, <code>auto_stop</code>, and the derived
+    <code>time_text</code> (<code>m:ss</code>, refreshed every second) and <code>state</code>
+    (<code>running</code>, <code>paused</code> or <code>stopped</code>). To follow it, watch its path
+    with a <i>context in</i> node.
+  </p>
+  <h3>Inputs</h3>
+  <dl class="message-properties">
+    <dt class="optional">path <span class="property-type">string</span></dt>
+    <dd>Used when the node has no path (then <code>msg.topic</code>).</dd>
+    <dt class="optional">action <span class="property-type">string</span></dt>
+    <dd><code>declare</code>, <code>start</code>, <code>pause</code>, <code>reset</code> or <code>delete</code>, when the node is set to "from msg.action".</dd>
+    <dt class="optional">payload <span class="property-type">object</span></dt>
+    <dd>
+      For <i>declare</i>, overrides the node settings:
+      <code>{ countdownDurations: ["PT5M"], loop: false, autoStop: true }</code>.
+    </dd>
+  </dl>
+  <h3>Details</h3>
+  <p>
+    Durations are ISO 8601 (<code>PT5M</code>, <code>PT1M30S</code>) and counted down in order;
+    without any, the timer counts up. After the last one it loops, stops at 0:00 (auto stop) or
+    counts up. Declaring an existing timer replaces its settings and keeps it running.
+  </p>
+  <h3>Outputs</h3>
+  <dl class="message-properties">
+    <dt>payload <span class="property-type">object</span></dt>
+    <dd>The timer after the action (<code>undefined</code> after <i>delete</i>).</dd>
+  </dl>
+  <p>
+    An undeclared timer raises an error with <code>msg.error.code</code> set to
+    <code>E_TIMER_NOT_FOUND</code>.
+  </p>
+</script>

@@ -7,6 +7,7 @@ import ContextVersion from '#context/models/context_version'
 import { ContextEngine } from '#context/services/context_engine'
 import { ContextStore } from '#context/services/context_store'
 import { MutatorRegistry } from '#context/services/mutator_registry'
+import { TimerRegistry } from '#context/services/timer_registry'
 import { ValidatorRegistry } from '#context/services/validator_registry'
 
 export async function latestVersion() {
@@ -22,9 +23,11 @@ export async function setupContextEngine(
   options: Partial<Pick<ContextConfig, 'initialContext' | 'maxMutatorPasses'>> & {
     /** JSON Schemas keyed by context path */
     validators?: Record<string, JsonObject>
+    /** Clock of the timers, in epoch ms */
+    now?: () => number
   } = {}
 ) {
-  const { validators = {}, ...overrides } = options
+  const { validators = {}, now, ...overrides } = options
   const config = app.config.get<ContextConfig>('context')
   for (const [path, schema] of Object.entries(validators)) {
     await ContextValidator.create({ path, schema })
@@ -37,6 +40,7 @@ export async function setupContextEngine(
     new ContextStore(),
     new MutatorRegistry(() => drive.use('mutators')),
     new ValidatorRegistry(),
+    new TimerRegistry(now),
     transmit
   )
   await engine.boot()
@@ -54,6 +58,7 @@ export async function setupContextEngine(
       await engine.set('', context)
     },
     cleanup() {
+      engine.shutdown()
       app.container.restore(ContextEngine)
       drive.restore('mutators')
     },

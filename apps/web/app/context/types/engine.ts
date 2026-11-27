@@ -54,3 +54,31 @@ export type ContextUpdate = {
   /** Absent when the update left the live context unchanged */
   version?: number
 }
+
+export type TimerState = 'running' | 'paused' | 'stopped'
+
+/** A timer as stored in the context; `time_text` and `state` are derived by the engine */
+export type TimerValue = {
+  /** ISO 8601 instants */
+  start_time: string | null
+  pause_time: string | null
+  /** ISO 8601 durations, counted down in order; null counts up */
+  countdown_durations: string[] | null
+  loop: boolean
+  auto_stop: boolean
+  /** m:ss */
+  time_text: string
+  state: TimerState
+}
+
+export type ContextTimer = {
+  path: string
+  /** Absent when the timer's value was removed from the context */
+  value?: TimerValue
+}
+
+export type TimerSettings = {
+  countdownDurations: string[] | null
+  loop: boolean
+  autoStop: boolean
+}

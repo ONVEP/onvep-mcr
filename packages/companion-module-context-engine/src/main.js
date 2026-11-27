@@ -24,9 +24,15 @@ export function parseWatchedPaths(text) {
   return watched
 }
 
+/** A watched timer feeds two variables: its text (m:ss) and its state. */
+function timerValues(variableId, timer) {
+  return { [`${variableId}_time`]: timer?.time_text, [`${variableId}_state`]: timer?.state }
+}
+
 export default class ContextEngineInstance extends InstanceBase {
   engine = null
   watched = []
+  timers = []
 
   async init(config) {
     this.setActionDefinitions(actionDefinitions(this))
@@ -37,14 +43,21 @@ export default class ContextEngineInstance extends InstanceBase {
     this.engine?.close()
     this.config = config
     this.watched = parseWatchedPaths(config.watch ?? '')
-    this.setVariableDefinitions(
-      Object.fromEntries(
+    this.timers = parseWatchedPaths(config.timers ?? '')
+    this.setVariableDefinitions({
+      ...Object.fromEntries(
         this.watched.map(({ variableId, path }) => [
           variableId,
           { name: path === '' ? 'Whole context' : `Value at ${path}` },
         ])
-      )
-    )
+      ),
+      ...Object.fromEntries(
+        this.timers.flatMap(({ variableId, path }) => [
+          [`${variableId}_time`, { name: `Timer ${path}: time (m:ss)` }],
+          [`${variableId}_state`, { name: `Timer ${path}: running, paused or stopped` }],
+        ])
+      ),
+    })
 
     this.updateStatus(InstanceStatus.Connecting)
     const engine = new ContextEngine(normalizeUrl(config.url || 'http://localhost:3334'), {
@@ -64,11 +77,15 @@ export default class ContextEngineInstance extends InstanceBase {
         for (const { variableId, path } of this.watched) {
           if (channelFor(path) === channel) values[variableId] = payload?.value
         }
+        for (const { variableId, path } of this.timers) {
+          if (channelFor(path) === channel) Object.assign(values, timerValues(variableId, payload?.value))
+        }
         this.setVariableValues(values)
       },
     })
     this.engine = engine
-    engine.watch([...new Set(this.watched.map(({ path }) => channelFor(path)))])
+    const paths = [...this.watched, ...this.timers].map(({ path }) => path)
+    engine.watch([...new Set(paths.map(channelFor))])
   }
 
   #readWatched(engine) {
@@ -78,6 +95,14 @@ export default class ContextEngineInstance extends InstanceBase {
           if (this.engine === engine) this.setVariableValues({ [variableId]: value })
         },
         (error) => this.log('error', `Reading "${path}": ${error.message}`)
+      )
+    }
+    for (const { variableId, path } of this.timers) {
+      engine.read(path).then(
+        (timer) => {
+          if (this.engine === engine) this.setVariableValues(timerValues(variableId, timer))
+        },
+        (error) => this.log('error', `Reading timer "${path}": ${error.message}`)
       )
     }
   }
@@ -107,6 +132,17 @@ export default class ContextEngineInstance extends InstanceBase {
           'One per line: "variable_name=path" (e.g. "score=match.score.home"), or just a path ' +
           '(its variable is named after it: "layers.0.name" → layers_0_name; "name=" watches the whole context). ' +
           'Each one becomes a variable updated live: use it in a trigger "On variable change".',
+      },
+      {
+        type: 'textinput',
+        id: 'timers',
+        label: 'Watched timers',
+        width: 12,
+        multiline: true,
+        default: '',
+        description:
+          'One per line, same syntax: "name=path" (e.g. "main=clocks.main") or just a path. ' +
+          'Each one gives two variables: name_time (m:ss) and name_state (running, paused or stopped).',
       },
     ]
   }

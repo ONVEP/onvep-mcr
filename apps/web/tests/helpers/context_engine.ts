@@ -5,11 +5,13 @@ import ContextEngineUnavailableException from '#context/exceptions/context_engin
 import { ContextEngineClient } from '#context/services/context_engine_client'
 import type {
   ContextMutator,
+  ContextTimer,
   ContextValidator,
   ContextValidatorDefinition,
   ContextVersion,
   JsonObject,
   JsonValue,
+  TimerSettings,
 } from '#context/types/engine'
 
 /**
@@ -21,6 +23,7 @@ export class FakeContextEngine extends ContextEngineClient {
   context: JsonObject = {}
   mutators: ContextMutator[] = []
   validators: ContextValidator[] = []
+  timers: ContextTimer[] = []
   /** Newest first, like the engine */
   versions: ContextVersion[] = []
   /** Next call throws this, then the fake behaves normally again */
@@ -125,6 +128,26 @@ export class FakeContextEngine extends ContextEngineClient {
   override async deleteValidator(id: number) {
     this.#record('deleteValidator', id)
     return null
+  }
+
+  override async listTimers() {
+    this.#record('listTimers')
+    return this.timers
+  }
+
+  override async declareTimer(path: string, settings: TimerSettings) {
+    this.#record('declareTimer', path, settings)
+    return { changes: [path] }
+  }
+
+  override async commandTimer(path: string, command: 'start' | 'pause' | 'reset') {
+    this.#record('commandTimer', path, command)
+    return { changes: [path] }
+  }
+
+  override async deleteTimer(path: string) {
+    this.#record('deleteTimer', path)
+    return { changes: [path] }
   }
 
   override async listVersions(page: number, perPage: number) {

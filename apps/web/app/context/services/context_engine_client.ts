@@ -5,12 +5,14 @@ import ContextEngineUnavailableException from '#context/exceptions/context_engin
 import type {
   ContextMutator,
   ContextMutatorSummary,
+  ContextTimer,
   ContextUpdate,
   ContextValidator,
   ContextValidatorDefinition,
   ContextVersion,
   ContextVersionPage,
   JsonValue,
+  TimerSettings,
 } from '#context/types/engine'
 
 const encodePath = (path: string) => encodeURIComponent(path)
@@ -97,6 +99,24 @@ export class ContextEngineClient {
 
   deleteValidator(id: number) {
     return this.#request<null>('DELETE', `/validators/${id}`)
+  }
+
+  listTimers() {
+    return this.#request<ContextTimer[]>('GET', '/timers')
+  }
+
+  /** Creates the timer, or replaces its settings and keeps it running */
+  declareTimer(path: string, settings: TimerSettings) {
+    return this.#request<ContextUpdate>('PUT', `/timers/${encodePath(path)}`, settings)
+  }
+
+  /** `start` also resumes a paused timer; `reset` stops it */
+  commandTimer(path: string, command: 'start' | 'pause' | 'reset') {
+    return this.#request<ContextUpdate>('POST', `/timers/${encodePath(path)}/${command}`)
+  }
+
+  deleteTimer(path: string) {
+    return this.#request<ContextUpdate>('DELETE', `/timers/${encodePath(path)}`)
   }
 
   listVersions(page: number, perPage: number) {

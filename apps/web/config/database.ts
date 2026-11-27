@@ -23,6 +23,7 @@ const dbConfig = defineConfig({
           'app/media/database/migrations',
           'app/rundowns/database/migrations',
           'app/graphics/database/migrations',
+          'app/context/database/migrations',
         ],
       },
       seeders: {

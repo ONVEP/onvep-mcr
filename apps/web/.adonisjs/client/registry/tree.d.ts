@@ -140,11 +140,26 @@ export interface ApiDefinition {
         update: typeof routes['context.validators.state.update']
       }
     }
+    timers: {
+      index: typeof routes['context.timers.index']
+      store: typeof routes['context.timers.store']
+      update: typeof routes['context.timers.update']
+      destroy: typeof routes['context.timers.destroy']
+      key: {
+        update: typeof routes['context.timers.key.update']
+      }
+    }
     versions: {
       index: typeof routes['context.versions.index']
       show: typeof routes['context.versions.show']
       restore: typeof routes['context.versions.restore']
     }
+  }
+  timers: {
+    show: typeof routes['timers.show']
+    start: typeof routes['timers.start']
+    pause: typeof routes['timers.pause']
+    reset: typeof routes['timers.reset']
   }
   transfer: {
     index: typeof routes['transfer.index']

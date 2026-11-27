@@ -18,6 +18,7 @@ import {
   List,
   Settings,
   Shield,
+  Timer,
   ShieldCheck,
   Users,
   Workflow,
@@ -184,6 +185,12 @@ export function getAdminNav(t: SimpleTFunction): NavMainItem[] {
           url: '/context/validators',
           icon: ShieldCheck,
           can: 'manageContext',
+        },
+        {
+          title: t('common.layout.navMain.contextTimers'),
+          url: '/context/timers',
+          icon: Timer,
+          can: 'editContext',
         },
         {
           title: t('common.layout.navMain.contextVersions'),

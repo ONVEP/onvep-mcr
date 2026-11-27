@@ -983,6 +983,71 @@ export interface Registry {
       rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#app/context/controllers/validator_states_controller').default['update']>>> | { status: 422; response: { errors: SimpleError[] } }
     }
   }
+  'context.timers.index': {
+    methods: ["GET","HEAD"]
+    pattern: '/context/timers'
+    types: {
+      body: {}
+      paramsTuple: []
+      params: {}
+      query: {}
+      response: ExtractResponse<Awaited<ReturnType<import('#app/context/controllers/timers_controller').default['index']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#app/context/controllers/timers_controller').default['index']>>>
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#app/context/controllers/timers_controller').default['index']>>>
+    }
+  }
+  'context.timers.store': {
+    methods: ["POST"]
+    pattern: '/context/timers'
+    types: {
+      body: ExtractBody<InferInput<(typeof import('#context/validators/timers').createTimerValidator)>>
+      paramsTuple: []
+      params: {}
+      query: ExtractQuery<InferInput<(typeof import('#context/validators/timers').createTimerValidator)>>
+      response: ExtractResponse<Awaited<ReturnType<import('#app/context/controllers/timers_controller').default['store']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#app/context/controllers/timers_controller').default['store']>>> | { status: 422; response: { errors: SimpleError[] } }
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#app/context/controllers/timers_controller').default['store']>>> | { status: 422; response: { errors: SimpleError[] } }
+    }
+  }
+  'context.timers.update': {
+    methods: ["PUT"]
+    pattern: '/context/timers/:key'
+    types: {
+      body: ExtractBody<InferInput<(typeof import('#context/validators/timers').updateTimerValidator)>>
+      paramsTuple: [ParamValue]
+      params: { key: ParamValue }
+      query: ExtractQuery<InferInput<(typeof import('#context/validators/timers').updateTimerValidator)>>
+      response: ExtractResponse<Awaited<ReturnType<import('#app/context/controllers/timers_controller').default['update']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#app/context/controllers/timers_controller').default['update']>>> | { status: 422; response: { errors: SimpleError[] } }
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#app/context/controllers/timers_controller').default['update']>>> | { status: 422; response: { errors: SimpleError[] } }
+    }
+  }
+  'context.timers.destroy': {
+    methods: ["DELETE"]
+    pattern: '/context/timers/:key'
+    types: {
+      body: {}
+      paramsTuple: [ParamValue]
+      params: { key: ParamValue }
+      query: {}
+      response: ExtractResponse<Awaited<ReturnType<import('#app/context/controllers/timers_controller').default['destroy']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#app/context/controllers/timers_controller').default['destroy']>>>
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#app/context/controllers/timers_controller').default['destroy']>>>
+    }
+  }
+  'context.timers.key.update': {
+    methods: ["PUT"]
+    pattern: '/context/timers/:key/key'
+    types: {
+      body: {}
+      paramsTuple: [ParamValue]
+      params: { key: ParamValue }
+      query: {}
+      response: ExtractResponse<Awaited<ReturnType<import('#app/context/controllers/timer_keys_controller').default['update']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#app/context/controllers/timer_keys_controller').default['update']>>>
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#app/context/controllers/timer_keys_controller').default['update']>>>
+    }
+  }
   'context.versions.index': {
     methods: ["GET","HEAD"]
     pattern: '/context/versions'
@@ -1020,6 +1085,58 @@ export interface Registry {
       response: ExtractResponse<Awaited<ReturnType<import('#app/context/controllers/versions_controller').default['restore']>>>
       errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#app/context/controllers/versions_controller').default['restore']>>> | { status: 422; response: { errors: SimpleError[] } }
       rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#app/context/controllers/versions_controller').default['restore']>>> | { status: 422; response: { errors: SimpleError[] } }
+    }
+  }
+  'timers.show': {
+    methods: ["GET","HEAD"]
+    pattern: '/timers/:key'
+    types: {
+      body: {}
+      paramsTuple: [ParamValue]
+      params: { key: ParamValue }
+      query: {}
+      response: ExtractResponse<Awaited<ReturnType<import('#app/context/controllers/timer_controls_controller').default['show']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#app/context/controllers/timer_controls_controller').default['show']>>>
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#app/context/controllers/timer_controls_controller').default['show']>>>
+    }
+  }
+  'timers.start': {
+    methods: ["POST"]
+    pattern: '/timers/:key/start'
+    types: {
+      body: {}
+      paramsTuple: [ParamValue]
+      params: { key: ParamValue }
+      query: {}
+      response: ExtractResponse<Awaited<ReturnType<import('#app/context/controllers/timer_controls_controller').default['start']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#app/context/controllers/timer_controls_controller').default['start']>>>
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#app/context/controllers/timer_controls_controller').default['start']>>>
+    }
+  }
+  'timers.pause': {
+    methods: ["POST"]
+    pattern: '/timers/:key/pause'
+    types: {
+      body: {}
+      paramsTuple: [ParamValue]
+      params: { key: ParamValue }
+      query: {}
+      response: ExtractResponse<Awaited<ReturnType<import('#app/context/controllers/timer_controls_controller').default['pause']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#app/context/controllers/timer_controls_controller').default['pause']>>>
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#app/context/controllers/timer_controls_controller').default['pause']>>>
+    }
+  }
+  'timers.reset': {
+    methods: ["POST"]
+    pattern: '/timers/:key/reset'
+    types: {
+      body: {}
+      paramsTuple: [ParamValue]
+      params: { key: ParamValue }
+      query: {}
+      response: ExtractResponse<Awaited<ReturnType<import('#app/context/controllers/timer_controls_controller').default['reset']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#app/context/controllers/timer_controls_controller').default['reset']>>>
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#app/context/controllers/timer_controls_controller').default['reset']>>>
     }
   }
   'transfer.index': {

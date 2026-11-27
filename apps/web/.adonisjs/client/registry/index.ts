@@ -458,6 +458,36 @@ const routes = {
     tokens: [[0,"context"],[0,"validators"],[1,"id"],[0,"state"]],
     types: placeholder as Registry['context.validators.state.update']['types'],
   },
+  'context.timers.index': {
+    methods: ["GET","HEAD"],
+    pattern: '/context/timers',
+    tokens: [[0,"context"],[0,"timers"]],
+    types: placeholder as Registry['context.timers.index']['types'],
+  },
+  'context.timers.store': {
+    methods: ["POST"],
+    pattern: '/context/timers',
+    tokens: [[0,"context"],[0,"timers"]],
+    types: placeholder as Registry['context.timers.store']['types'],
+  },
+  'context.timers.update': {
+    methods: ["PUT"],
+    pattern: '/context/timers/:key',
+    tokens: [[0,"context"],[0,"timers"],[1,"key"]],
+    types: placeholder as Registry['context.timers.update']['types'],
+  },
+  'context.timers.destroy': {
+    methods: ["DELETE"],
+    pattern: '/context/timers/:key',
+    tokens: [[0,"context"],[0,"timers"],[1,"key"]],
+    types: placeholder as Registry['context.timers.destroy']['types'],
+  },
+  'context.timers.key.update': {
+    methods: ["PUT"],
+    pattern: '/context/timers/:key/key',
+    tokens: [[0,"context"],[0,"timers"],[1,"key"],[0,"key"]],
+    types: placeholder as Registry['context.timers.key.update']['types'],
+  },
   'context.versions.index': {
     methods: ["GET","HEAD"],
     pattern: '/context/versions',
@@ -475,6 +505,30 @@ const routes = {
     pattern: '/context/versions/:id/restore',
     tokens: [[0,"context"],[0,"versions"],[1,"id"],[0,"restore"]],
     types: placeholder as Registry['context.versions.restore']['types'],
+  },
+  'timers.show': {
+    methods: ["GET","HEAD"],
+    pattern: '/timers/:key',
+    tokens: [[0,"timers"],[1,"key"]],
+    types: placeholder as Registry['timers.show']['types'],
+  },
+  'timers.start': {
+    methods: ["POST"],
+    pattern: '/timers/:key/start',
+    tokens: [[0,"timers"],[1,"key"],[0,"start"]],
+    types: placeholder as Registry['timers.start']['types'],
+  },
+  'timers.pause': {
+    methods: ["POST"],
+    pattern: '/timers/:key/pause',
+    tokens: [[0,"timers"],[1,"key"],[0,"pause"]],
+    types: placeholder as Registry['timers.pause']['types'],
+  },
+  'timers.reset': {
+    methods: ["POST"],
+    pattern: '/timers/:key/reset',
+    tokens: [[0,"timers"],[1,"key"],[0,"reset"]],
+    types: placeholder as Registry['timers.reset']['types'],
   },
   'transfer.index': {
     methods: ["GET","HEAD"],

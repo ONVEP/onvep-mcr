@@ -7,6 +7,7 @@ import { UserFactory } from '#users/database/factories/user'
 import { PERMISSIONS } from '#users/enums/permission'
 import { RundownFactory } from '#rundowns/database/factories/rundowns'
 import { LiveEngine } from '#rundowns/services/live_engine'
+import { fakeContextEngine, type FakeContextEngine } from '#tests/helpers/context_engine'
 import { assertForbiddenRedirect } from '#tests/helpers/http'
 import { ensureBaseRoles, withPermissions } from '#tests/helpers/rbac'
 
@@ -38,6 +39,13 @@ test.group('Endpoint /live', (group) => {
     }
   })
 
+  let contextEngine: FakeContextEngine
+  group.each.setup(() => {
+    const { fake, restore } = fakeContextEngine()
+    contextEngine = fake
+    return restore
+  })
+
   test('GET affiche la conduite à l’antenne', async ({ client, assert }) => {
     const rundown = await RundownFactory.with('steps', 2).create()
     await engine.takeOnAir(rundown.id)
@@ -57,6 +65,31 @@ test.group('Endpoint /live', (group) => {
     assert.isNumber(props.live.serverNow)
     assert.equal(props.rundown.id, rundown.id)
     assert.lengthOf(props.steps, 2)
+  })
+
+  test('GET liste les timers avec leur clé de contrôle', async ({ client, assert }) => {
+    contextEngine.timers = [{ path: 'clocks.main' }]
+
+    const response = await client
+      .get('/live')
+      .loginAs(await viewer())
+      .withInertia()
+
+    const [timer] = response.inertiaProps.timers
+    assert.equal(timer.path, 'clocks.main')
+    assert.match(timer.key, /^[a-z2-9]{6}$/)
+  })
+
+  test('GET reste disponible sans le moteur de contexte', async ({ client }) => {
+    contextEngine.goOffline()
+
+    const response = await client
+      .get('/live')
+      .loginAs(await viewer())
+      .withInertia()
+
+    response.assertStatus(200)
+    response.assertInertiaPropsContains({ timers: null })
   })
 
   test('GET sans conduite à l’antenne', async ({ client, assert }) => {

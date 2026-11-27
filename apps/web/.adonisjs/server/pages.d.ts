@@ -18,6 +18,8 @@ declare module '@adonisjs/inertia/types' {
     'auth/sign_in': ExtractProps<(typeof import('../../app/auth/ui/pages/sign_in.tsx'))['default']>
     'context/explorer': ExtractProps<(typeof import('../../app/context/ui/pages/explorer.tsx'))['default']>
     'context/mutators': ExtractProps<(typeof import('../../app/context/ui/pages/mutators.tsx'))['default']>
+    'context/timer_control': ExtractProps<(typeof import('../../app/context/ui/pages/timer_control.tsx'))['default']>
+    'context/timers': ExtractProps<(typeof import('../../app/context/ui/pages/timers.tsx'))['default']>
     'context/validators': ExtractProps<(typeof import('../../app/context/ui/pages/validators.tsx'))['default']>
     'context/versions': ExtractProps<(typeof import('../../app/context/ui/pages/versions.tsx'))['default']>
     'core/errors/not_found': ExtractProps<(typeof import('../../app/core/ui/pages/errors/not_found.tsx'))['default']>
