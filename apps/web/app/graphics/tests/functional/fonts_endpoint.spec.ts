@@ -181,6 +181,6 @@ test.group('Endpoint /graphics/fonts', (group) => {
       html,
       /@font-face \{\s*font-family: 'Inter';\s*src: url\('\/cg\/files\/inter\.woff2'\);\s*font-weight: 700;\s*font-style: italic;/
     )
-    assert.match(html, /@theme \{\s*--font-Inter: 'Inter';\s*\}/)
+    assert.match(html, /@theme \{[^}]*--font-Inter: 'Inter';/)
   })
 })

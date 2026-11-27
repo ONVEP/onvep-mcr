@@ -16,12 +16,12 @@ async function admin() {
   return user
 }
 
-test.group('Endpoint /graphics', (group) => {
+test.group('Endpoint /graphics/layers', (group) => {
   group.each.setup(() => testUtils.db().wrapInGlobalTransaction())
   group.each.setup(() => ensureBaseRoles())
 
   test('GET sans auth redirige vers login', async ({ client, assert }) => {
-    const response = await client.get('/graphics').redirects(0)
+    const response = await client.get('/graphics/layers').redirects(0)
     response.assertStatus(302)
     assert.equal(response.header('location'), '/login')
   })
@@ -30,7 +30,7 @@ test.group('Endpoint /graphics', (group) => {
     const user = await UserFactory.create()
     await withRole(user, ROLES.USER)
 
-    const response = await client.get('/graphics').loginAs(user).redirects(0)
+    const response = await client.get('/graphics/layers').loginAs(user).redirects(0)
     assertForbiddenRedirect(response)
   })
 
@@ -39,11 +39,11 @@ test.group('Endpoint /graphics', (group) => {
     const layer = await LayerFactory.merge({ name: 'AAA' }).create()
 
     const response = await client
-      .get('/graphics')
+      .get('/graphics/layers')
       .loginAs(await admin())
       .redirects(0)
     response.assertStatus(302)
-    assert.equal(response.header('location'), `/graphics/${layer.id}`)
+    assert.equal(response.header('location'), `/graphics/layers/${layer.id}`)
   })
 
   test('GET show rend l’éditeur avec le contenu et le shell de preview', async ({
@@ -53,7 +53,7 @@ test.group('Endpoint /graphics', (group) => {
     const layer = await LayerFactory.merge({ content: '<b>Hi</b>' }).create()
 
     const response = await client
-      .get(`/graphics/${layer.id}`)
+      .get(`/graphics/layers/${layer.id}`)
       .loginAs(await admin())
       .withInertia()
 
@@ -67,7 +67,7 @@ test.group('Endpoint /graphics', (group) => {
     await LayerFactory.merge({ name: 'Lower third', slug: 'lower-third' }).create()
 
     const response = await client
-      .post('/graphics')
+      .post('/graphics/layers')
       .loginAs(await admin())
       .withCsrfToken()
       .redirects(0)
@@ -77,14 +77,14 @@ test.group('Endpoint /graphics', (group) => {
     const created = await Layer.query().where('name', 'Lower Third').firstOrFail()
     assert.equal(created.slug, 'lower-third-2')
     assert.isTrue(created.enabled)
-    assert.equal(response.header('location'), `/graphics/${created.id}`)
+    assert.equal(response.header('location'), `/graphics/layers/${created.id}`)
   })
 
   test('PUT partiel: renommer garde le slug et le contenu', async ({ client, assert }) => {
     const layer = await LayerFactory.merge({ slug: 'score', content: '<i>1-0</i>' }).create()
 
     await client
-      .put(`/graphics/${layer.id}`)
+      .put(`/graphics/layers/${layer.id}`)
       .loginAs(await admin())
       .withCsrfToken()
       .redirects(0)
@@ -100,7 +100,7 @@ test.group('Endpoint /graphics', (group) => {
     const layer = await LayerFactory.create()
 
     await client
-      .put(`/graphics/${layer.id}`)
+      .put(`/graphics/layers/${layer.id}`)
       .loginAs(await admin())
       .withCsrfToken()
       .redirects(0)
@@ -115,7 +115,7 @@ test.group('Endpoint /graphics', (group) => {
     const layer = await LayerFactory.create()
 
     const response = await client
-      .delete(`/graphics/${layer.id}`)
+      .delete(`/graphics/layers/${layer.id}`)
       .loginAs(await admin())
       .withCsrfToken()
       .redirects(0)
@@ -188,7 +188,7 @@ test.group('Rechargement des pages CG', (group) => {
     assert.include(page.text(), "import { Transmit } from '/cg/assets/transmit.js'")
 
     const editor = await client
-      .get(`/graphics/${layer.id}`)
+      .get(`/graphics/layers/${layer.id}`)
       .loginAs(await admin())
       .withInertia()
     assert.notInclude(editor.inertiaProps.previewShell, 'data-slug')
@@ -218,7 +218,7 @@ test.group('Rechargement des pages CG', (group) => {
     assert.include(page.text(), '<script type="module" src="/cg/assets/ctx.js"></script>')
 
     const editor = await client
-      .get(`/graphics/${layer.id}`)
+      .get(`/graphics/layers/${layer.id}`)
       .loginAs(await admin())
       .withInertia()
     assert.include(editor.inertiaProps.previewShell, '/cg/assets/ctx.js')
@@ -237,7 +237,7 @@ test.group('Rechargement des pages CG', (group) => {
     const layer = await LayerFactory.merge({ slug: 'bug' }).create()
 
     await client
-      .put(`/graphics/${layer.id}`)
+      .put(`/graphics/layers/${layer.id}`)
       .withCsrfToken()
       .json({ content: '<b>Live</b>' })
       .loginAs(await admin())
