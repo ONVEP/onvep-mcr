@@ -8,6 +8,7 @@ import Asset from '#graphics/models/asset'
 import Layer from '#graphics/models/layer'
 import GetCustomCss from '#graphics/queries/get_custom_css'
 import ListCssVariables from '#graphics/queries/list_css_variables'
+import ListFonts from '#graphics/queries/list_fonts'
 import ListLayers from '#graphics/queries/list_layers'
 import { contextEngineUrl } from '#graphics/services/context_engine_url'
 
@@ -30,6 +31,7 @@ export default class CgController {
       layers: [layer],
       cssVariables,
       customCss: await new GetCustomCss().handle(),
+      fonts: await new ListFonts().handle(),
       contextEngineUrl: contextEngineUrl(),
       liveReload: { slug: layer.slug },
     })
@@ -44,6 +46,7 @@ export default class CgController {
       layers,
       cssVariables,
       customCss: await new GetCustomCss().handle(),
+      fonts: await new ListFonts().handle(),
       contextEngineUrl: contextEngineUrl(),
       liveReload: { slug: null },
     })

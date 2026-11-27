@@ -1,6 +1,7 @@
 import Asset from '#graphics/models/asset'
 import CssVariable from '#graphics/models/css_variable'
 import CustomCss from '#graphics/models/custom_css'
+import Font from '#graphics/models/font'
 import Layer from '#graphics/models/layer'
 import NetworkDrive from '#media/models/network_drive'
 import Rundown from '#rundowns/models/rundown'
@@ -43,6 +44,11 @@ export default class TransferInventoryQuery {
         items(CssVariable.query().orderBy('name').exec(), (row) => item(row.id, row.name)),
       'graphics.assets': () =>
         items(Asset.query().orderBy('name').exec(), (row) => item(row.id, row.name)),
+      'graphics.fonts': () =>
+        items(
+          Font.query().preload('asset').orderBy('family').orderBy('weight').orderBy('style').exec(),
+          (row) => item(row.id, `${row.family} ${row.weight} ${row.style} (${row.asset.name})`)
+        ),
       'context.mutators': () =>
         items(this.engine.listMutators(), (row) => item(row.name, row.name)),
       'context.validators': () =>

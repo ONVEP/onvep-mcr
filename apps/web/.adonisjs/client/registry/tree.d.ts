@@ -96,6 +96,11 @@ export interface ApiDefinition {
     update: typeof routes['css_variables.update']
     destroy: typeof routes['css_variables.destroy']
   }
+  fonts: {
+    store: typeof routes['fonts.store']
+    update: typeof routes['fonts.update']
+    destroy: typeof routes['fonts.destroy']
+  }
   assets: {
     index: typeof routes['assets.index']
     store: typeof routes['assets.store']

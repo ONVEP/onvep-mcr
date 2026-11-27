@@ -1,6 +1,7 @@
 import Asset from '#graphics/models/asset'
 import CssVariable from '#graphics/models/css_variable'
 import CustomCss from '#graphics/models/custom_css'
+import Font from '#graphics/models/font'
 import Layer from '#graphics/models/layer'
 import NetworkDrive from '#media/models/network_drive'
 import Rundown from '#rundowns/models/rundown'
@@ -73,7 +74,8 @@ export default class ExportBundleQuery {
     const cssVariables = collections['graphics.cssVariables']
     const customCss = singletons.includes('graphics.customCss')
     const assets = collections['graphics.assets']
-    if (layers || cssVariables || customCss || assets) {
+    const fonts = collections['graphics.fonts']
+    if (layers || cssVariables || customCss || assets || fonts) {
       bundle.graphics = {}
       if (layers) {
         const rows = await Layer.query().whereIn('id', ids(layers)).orderBy('name')
@@ -96,6 +98,20 @@ export default class ExportBundleQuery {
         // Only the names: the files follow the manifest in the archive.
         const rows = await Asset.query().whereIn('id', ids(assets)).orderBy('name')
         bundle.graphics.assets = rows.map(({ name }) => ({ name }))
+      }
+      if (fonts) {
+        const rows = await Font.query()
+          .whereIn('id', ids(fonts))
+          .preload('asset')
+          .orderBy('family')
+          .orderBy('weight')
+          .orderBy('style')
+        bundle.graphics.fonts = rows.map(({ family, asset, weight, style }) => ({
+          family,
+          asset: asset.name,
+          weight,
+          style,
+        }))
       }
     }
 

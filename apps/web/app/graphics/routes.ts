@@ -3,7 +3,7 @@ import router from '@adonisjs/core/services/router'
 import { controllers } from '#generated/controllers'
 import { middleware } from '#start/kernel'
 
-const { Assets, Cg, CssVariables, CustomCss, Layers, TailwindClasses } = controllers.graphics
+const { Assets, Cg, CssVariables, CustomCss, Fonts, Layers, TailwindClasses } = controllers.graphics
 
 router
   .group(() => {
@@ -29,6 +29,13 @@ router
   .where('id', router.matchers.number())
   .use('*', middleware.auth())
   .as('css_variables')
+
+router
+  .resource('/graphics/fonts', Fonts)
+  .only(['store', 'update', 'destroy'])
+  .where('id', router.matchers.number())
+  .use('*', middleware.auth())
+  .as('fonts')
 
 router
   .resource('/graphics/assets', Assets)

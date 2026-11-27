@@ -115,6 +115,25 @@ export class CustomCssSchema extends BaseModel {
   declare updatedAt: DateTime | null
 }
 
+export class FontSchema extends BaseModel {
+  static $columns = ['assetId', 'createdAt', 'family', 'id', 'style', 'updatedAt', 'weight'] as const
+  $columns = FontSchema.$columns
+  @column()
+  declare assetId: number
+  @column.dateTime({ autoCreate: true })
+  declare createdAt: DateTime | null
+  @column()
+  declare family: string
+  @column({ isPrimary: true })
+  declare id: number
+  @column()
+  declare style: string
+  @column.dateTime({ autoCreate: true, autoUpdate: true })
+  declare updatedAt: DateTime | null
+  @column()
+  declare weight: number
+}
+
 export class LayerSchema extends BaseModel {
   static $columns = ['content', 'createdAt', 'enabled', 'id', 'name', 'slug', 'updatedAt'] as const
   $columns = LayerSchema.$columns

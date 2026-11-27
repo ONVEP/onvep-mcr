@@ -28,6 +28,7 @@ import { useTranslation } from '#common/ui/hooks/use_translation'
 import { urlFor } from '~/app/client'
 
 import { CssEditor } from '#graphics/ui/components/css_editor'
+import { FontsSection } from '#graphics/ui/components/fonts_section'
 import { CSS_VARIABLE_KINDS, type CssVariableKind } from '#graphics/enums/css_variable_kind'
 
 import type { Data } from '@generated/data'
@@ -37,6 +38,8 @@ type CssVariableRow = Data.Graphics.CssVariable.Variants['forList']
 type PageProps = InertiaProps<{
   cssVariables: CssVariableRow[]
   customCss: string
+  fonts: Data.Graphics.Font.Variants['forList'][]
+  fontAssets: Data.Graphics.Asset.Variants['forList'][]
 }>
 
 type Payload = Pick<CssVariableRow, 'name' | 'kind' | 'value'>
@@ -292,7 +295,12 @@ function CustomCssSection({ customCss }: { customCss: string }) {
   )
 }
 
-export default function CssVariablesPage({ cssVariables, customCss }: PageProps) {
+export default function CssVariablesPage({
+  cssVariables,
+  customCss,
+  fonts,
+  fontAssets,
+}: PageProps) {
   const { t } = useTranslation()
 
   const columns: ColumnDef<CssVariableRow>[] = [
@@ -403,6 +411,8 @@ export default function CssVariablesPage({ cssVariables, customCss }: PageProps)
             />
           </div>
         </section>
+
+        <FontsSection fonts={fonts} assets={fontAssets} />
 
         <CustomCssSection customCss={customCss} />
       </Main>

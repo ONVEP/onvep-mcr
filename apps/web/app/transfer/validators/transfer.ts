@@ -1,7 +1,9 @@
 import vine from '@vinejs/vine'
 
 import { CSS_VARIABLE_KINDS } from '#graphics/enums/css_variable_kind'
+import { FONT_STYLES, FONT_WEIGHTS } from '#graphics/enums/font_style'
 import { ASSET_EXTNAMES, ASSET_MAX_SIZE } from '#graphics/validators/assets'
+import { FONT_EXTNAMES } from '#graphics/validators/fonts'
 import { jsonString } from '#context/validators/rules'
 import { timeOfDay } from '#rundowns/validators/rundowns'
 import {
@@ -11,10 +13,17 @@ import {
   TRANSFER_SINGLETON_IDS,
 } from '#transfer/types/bundle'
 
-const allowedExtname = vine.createRule((value, _, field) => {
+const allowedExtname = vine.createRule((value, extnames: string[], field) => {
   const ext = String(value).split('.').pop()!
-  if (!ASSET_EXTNAMES.includes(ext)) field.report('Unsupported file type', 'extname', field)
+  if (!extnames.includes(ext)) field.report('Unsupported file type', 'extname', field)
 })
+
+// The shape the assets screen gives names: it ends up in /cg/files/:name URLs.
+const assetName = () =>
+  vine
+    .string()
+    .maxLength(255)
+    .regex(/^[a-z0-9]+(-[a-z0-9]+)*\.[a-z0-9]+$/)
 
 const selection = {
   // Unknown ids are dropped by the controller, which only keeps catalog entries.
@@ -140,12 +149,22 @@ export const bundleValidator = vine.create({
       assets: vine
         .array(
           vine.object({
-            // The shape the assets screen gives names: it ends up in /cg/files/:name URLs.
-            name: vine
+            name: assetName().use(allowedExtname(ASSET_EXTNAMES)),
+          })
+        )
+        .optional(),
+      fonts: vine
+        .array(
+          vine.object({
+            // Injected raw into the CG stylesheet: same guard as the fonts form.
+            family: vine
               .string()
-              .maxLength(255)
-              .regex(/^[a-z0-9]+(-[a-z0-9]+)*\.[a-z0-9]+$/)
-              .use(allowedExtname()),
+              .trim()
+              .maxLength(64)
+              .regex(/^[a-zA-Z][\w-]*$/),
+            asset: assetName().use(allowedExtname(FONT_EXTNAMES)),
+            weight: vine.enum(FONT_WEIGHTS),
+            style: vine.enum(FONT_STYLES),
           })
         )
         .optional(),

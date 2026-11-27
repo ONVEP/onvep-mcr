@@ -64,6 +64,36 @@
       "description": "Utilisez-les avec var(--nom) ; les couleurs ont aussi leurs classes Tailwind (bg-nom, text-nom…)."
     }
   },
+  "fonts": {
+    "section": {
+      "title": "Polices",
+      "description": "Fichiers de police envoyés dans <link>Ressources</link>, utilisables dans les calques avec font-family: 'nom' ou la classe Tailwind font-nom."
+    },
+    "styles": {
+      "normal": "Normal",
+      "italic": "Italique"
+    },
+    "table": {
+      "family": "Nom",
+      "file": "Fichier",
+      "weight": "Graisse",
+      "style": "Style",
+      "usage": "Utilisation"
+    },
+    "new": {
+      "family_placeholder": "nom",
+      "file_placeholder": "Choisir un fichier de police…"
+    },
+    "actions": {
+      "add": "Ajouter la police",
+      "delete": "Supprimer",
+      "copy": "Copier"
+    },
+    "delete": {
+      "title": "Supprimer la police",
+      "description": "Supprimer <strong>{name}</strong> ? Les calques qui l'utilisent passeront sur une autre police."
+    }
+  },
   "custom_css": {
     "title": "Feuille de style",
     "description": "CSS classique ajouté après les variables, il peut donc les utiliser.",

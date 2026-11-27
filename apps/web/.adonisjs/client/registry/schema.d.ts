@@ -632,6 +632,45 @@ export interface Registry {
       rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#app/graphics/controllers/css_variables_controller').default['destroy']>>>
     }
   }
+  'fonts.store': {
+    methods: ["POST"]
+    pattern: '/graphics/fonts'
+    types: {
+      body: ExtractBody<InferInput<(typeof import('#graphics/validators/fonts').createFontValidator)>>
+      paramsTuple: []
+      params: {}
+      query: ExtractQuery<InferInput<(typeof import('#graphics/validators/fonts').createFontValidator)>>
+      response: ExtractResponse<Awaited<ReturnType<import('#app/graphics/controllers/fonts_controller').default['store']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#app/graphics/controllers/fonts_controller').default['store']>>> | { status: 422; response: { errors: SimpleError[] } }
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#app/graphics/controllers/fonts_controller').default['store']>>> | { status: 422; response: { errors: SimpleError[] } }
+    }
+  }
+  'fonts.update': {
+    methods: ["PUT","PATCH"]
+    pattern: '/graphics/fonts/:id'
+    types: {
+      body: ExtractBody<InferInput<(typeof import('#graphics/validators/fonts').editFontValidator)>>
+      paramsTuple: [ParamValue]
+      params: { id: ParamValue }
+      query: ExtractQuery<InferInput<(typeof import('#graphics/validators/fonts').editFontValidator)>>
+      response: ExtractResponse<Awaited<ReturnType<import('#app/graphics/controllers/fonts_controller').default['update']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#app/graphics/controllers/fonts_controller').default['update']>>> | { status: 422; response: { errors: SimpleError[] } }
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#app/graphics/controllers/fonts_controller').default['update']>>> | { status: 422; response: { errors: SimpleError[] } }
+    }
+  }
+  'fonts.destroy': {
+    methods: ["DELETE"]
+    pattern: '/graphics/fonts/:id'
+    types: {
+      body: {}
+      paramsTuple: [ParamValue]
+      params: { id: ParamValue }
+      query: {}
+      response: ExtractResponse<Awaited<ReturnType<import('#app/graphics/controllers/fonts_controller').default['destroy']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#app/graphics/controllers/fonts_controller').default['destroy']>>>
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#app/graphics/controllers/fonts_controller').default['destroy']>>>
+    }
+  }
   'assets.index': {
     methods: ["GET","HEAD"]
     pattern: '/graphics/assets'

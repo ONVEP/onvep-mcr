@@ -8,6 +8,7 @@ import type { InferData, InferVariants } from '@adonisjs/core/types/transformers
 import type { InferSharedProps, InferFlashData } from '@adonisjs/inertia/types'
 import type GraphicsAssetTransformer from '#app/graphics/transformers/asset_transformer'
 import type GraphicsCssVariableTransformer from '#app/graphics/transformers/css_variable_transformer'
+import type GraphicsFontTransformer from '#app/graphics/transformers/font_transformer'
 import type GraphicsLayerTransformer from '#app/graphics/transformers/layer_transformer'
 import type MediaNetworkDriveTransformer from '#app/media/transformers/network_drive_transformer'
 import type NotificationsNotificationTransformer from '#app/notifications/transformers/notification_transformer'
@@ -30,6 +31,10 @@ export namespace Data {
     export type CssVariable = InferData<GraphicsCssVariableTransformer>
     export namespace CssVariable {
       export type Variants = InferVariants<GraphicsCssVariableTransformer>
+    }
+    export type Font = InferData<GraphicsFontTransformer>
+    export namespace Font {
+      export type Variants = InferVariants<GraphicsFontTransformer>
     }
     export type Layer = InferData<GraphicsLayerTransformer>
     export namespace Layer {

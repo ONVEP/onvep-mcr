@@ -52,6 +52,9 @@ export type ScannedRoutes = {
     'css_variables.store': { paramsTuple?: []; params?: {} }
     'css_variables.update': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'css_variables.destroy': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+    'fonts.store': { paramsTuple?: []; params?: {} }
+    'fonts.update': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+    'fonts.destroy': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'assets.index': { paramsTuple?: []; params?: {} }
     'assets.store': { paramsTuple?: []; params?: {} }
     'assets.update': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
@@ -249,6 +252,7 @@ export type ScannedRoutes = {
     'network_drives.store': { paramsTuple?: []; params?: {} }
     'layers.store': { paramsTuple?: []; params?: {} }
     'css_variables.store': { paramsTuple?: []; params?: {} }
+    'fonts.store': { paramsTuple?: []; params?: {} }
     'assets.store': { paramsTuple?: []; params?: {} }
     'context.values.store': { paramsTuple?: []; params?: {} }
     'context.mutators.store': { paramsTuple?: []; params?: {} }
@@ -289,6 +293,7 @@ export type ScannedRoutes = {
     'layers.update': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'custom_css.update': { paramsTuple?: []; params?: {} }
     'css_variables.update': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+    'fonts.update': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'assets.update': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'context.values.update': { paramsTuple?: []; params?: {} }
     'context.mutators.update': { paramsTuple: [ParamValue]; params: {'name': ParamValue} }
@@ -309,6 +314,7 @@ export type ScannedRoutes = {
     'roles.update': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'network_drives.update': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'css_variables.update': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+    'fonts.update': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'assets.update': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'rundowns.update': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'step_types.update': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
@@ -321,6 +327,7 @@ export type ScannedRoutes = {
     'network_drives.destroy': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'layers.destroy': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'css_variables.destroy': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+    'fonts.destroy': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'assets.destroy': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'context.values.destroy': { paramsTuple?: []; params?: {} }
     'context.mutators.destroy': { paramsTuple: [ParamValue]; params: {'name': ParamValue} }

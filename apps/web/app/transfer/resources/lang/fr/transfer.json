@@ -27,7 +27,8 @@
         "layers": "Calques",
         "cssVariables": "Variables CSS",
         "customCss": "Feuille de style",
-        "assets": "Ressources"
+        "assets": "Ressources",
+        "fonts": "Polices"
       },
       "context": {
         "data": "Données de contexte",

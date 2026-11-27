@@ -7,6 +7,7 @@ import Layer from '#graphics/models/layer'
 import LayerPolicy from '#graphics/policies/layer_policy'
 import GetCustomCss from '#graphics/queries/get_custom_css'
 import ListCssVariables from '#graphics/queries/list_css_variables'
+import ListFonts from '#graphics/queries/list_fonts'
 import ListLayers from '#graphics/queries/list_layers'
 import { contextEngineUrl } from '#graphics/services/context_engine_url'
 import LayerTransformer from '#graphics/transformers/layer_transformer'
@@ -51,6 +52,7 @@ export default class LayersController {
       layers: [{ slug: layer.slug, content: PREVIEW_PLACEHOLDER }],
       cssVariables: await new ListCssVariables().handle(),
       customCss: await new GetCustomCss().handle(),
+      fonts: await new ListFonts().handle(),
       contextEngineUrl: contextEngineUrl(),
     })
 

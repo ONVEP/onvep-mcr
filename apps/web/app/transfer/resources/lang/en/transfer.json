@@ -27,7 +27,8 @@
         "layers": "Layers",
         "cssVariables": "CSS variables",
         "customCss": "Custom stylesheet",
-        "assets": "Assets"
+        "assets": "Assets",
+        "fonts": "Fonts"
       },
       "context": {
         "data": "Context data",

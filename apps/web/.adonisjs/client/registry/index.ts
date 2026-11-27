@@ -296,6 +296,24 @@ const routes = {
     tokens: [[0,"graphics"],[0,"css-variables"],[1,"id"]],
     types: placeholder as Registry['css_variables.destroy']['types'],
   },
+  'fonts.store': {
+    methods: ["POST"],
+    pattern: '/graphics/fonts',
+    tokens: [[0,"graphics"],[0,"fonts"]],
+    types: placeholder as Registry['fonts.store']['types'],
+  },
+  'fonts.update': {
+    methods: ["PUT","PATCH"],
+    pattern: '/graphics/fonts/:id',
+    tokens: [[0,"graphics"],[0,"fonts"],[1,"id"]],
+    types: placeholder as Registry['fonts.update']['types'],
+  },
+  'fonts.destroy': {
+    methods: ["DELETE"],
+    pattern: '/graphics/fonts/:id',
+    tokens: [[0,"graphics"],[0,"fonts"],[1,"id"]],
+    types: placeholder as Registry['fonts.destroy']['types'],
+  },
   'assets.index': {
     methods: ["GET","HEAD"],
     pattern: '/graphics/assets',

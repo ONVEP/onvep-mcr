@@ -22,6 +22,7 @@ export const TRANSFER_TREE = [
       { key: 'cssVariables', kind: 'collection' },
       { key: 'customCss', kind: 'singleton' },
       { key: 'assets', kind: 'collection' },
+      { key: 'fonts', kind: 'collection' },
     ],
   },
   {
@@ -121,6 +122,13 @@ export type BundleNetworkDrive = { name: string; url: string; username: string; 
 export type BundleLayer = { name: string; slug: string; enabled: boolean; content: string }
 export type BundleCssVariable = { name: string; kind: 'color' | 'value'; value: string }
 export type BundleAsset = { name: string }
+// The file by asset name: shipped in the same bundle, or already on the target instance.
+export type BundleFont = {
+  family: string
+  asset: string
+  weight: number
+  style: 'normal' | 'italic'
+}
 // `enabled` is absent from files exported before it existed: treat as enabled.
 export type BundleMutator = { name: string; source: string; enabled?: boolean }
 export type BundleValidator = {
@@ -141,6 +149,7 @@ export type TransferBundle = {
     cssVariables?: BundleCssVariable[]
     customCss?: string
     assets?: BundleAsset[]
+    fonts?: BundleFont[]
   }
   context?: {
     data?: { [key: string]: JsonValue }
@@ -156,6 +165,8 @@ export function bundleItemLabel(id: TransferCollectionId, item: unknown): string
   switch (id) {
     case 'graphics.layers':
       return `${record.name} (${record.slug})`
+    case 'graphics.fonts':
+      return `${record.family} ${record.weight} ${record.style} (${record.asset})`
     case 'context.validators':
       return (record.path as string) || '/'
     default:

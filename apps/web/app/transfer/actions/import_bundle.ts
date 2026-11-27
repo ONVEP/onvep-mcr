@@ -12,6 +12,7 @@ import type { TransactionClientContract } from '@adonisjs/lucid/types/database'
 import Asset from '#graphics/models/asset'
 import CssVariable from '#graphics/models/css_variable'
 import CustomCss from '#graphics/models/custom_css'
+import Font from '#graphics/models/font'
 import Layer from '#graphics/models/layer'
 import { reloadCgPages } from '#graphics/services/cg_live_reload'
 import NetworkDrive from '#media/models/network_drive'
@@ -26,6 +27,7 @@ import type { JsonObject } from '#context/types/engine'
 import { forEachArchivedAsset } from '#transfer/services/bundle_archive'
 import type {
   BundleAsset,
+  BundleFont,
   BundleStepType,
   TransferBundle,
   TransferMode,
@@ -56,7 +58,7 @@ function pick<T>(items: T[] | undefined, keys: string[] | undefined): T[] {
  * they have content.
  *
  * Database records are imported in one transaction. Assets come next, outside of
- * it: copying gigabytes of files would hold it open. The context engine can't join
+ * it: copying gigabytes of files would hold it open. Fonts follow, as they point to assets. The context engine can't join
  * it either: it runs last, validators and mutators first so the data goes through
  * them.
  */
@@ -109,7 +111,11 @@ export default class ImportBundle {
       pick(bundle.graphics?.assets, keys['graphics.assets']),
       overwrite
     )
-    if (graphicsChanged || assetsChanged) reloadCgPages()
+    const fontsChanged = await this.#fonts(
+      pick(bundle.graphics?.fonts, keys['graphics.fonts']),
+      overwrite
+    )
+    if (graphicsChanged || assetsChanged || fontsChanged) reloadCgPages()
 
     await this.#validators(pick(bundle.context?.validators, keys['context.validators']), overwrite)
     await this.#mutators(pick(bundle.context?.mutators, keys['context.mutators']), overwrite)
@@ -325,6 +331,33 @@ export default class ImportBundle {
 
     // Listed in the manifest but missing from the archive.
     this.#report.skipped += pending.size
+    return this.#report.created + this.#report.updated > before
+  }
+
+  /**
+   * After the assets, so a font can use a file of the same bundle. Returns whether any
+   * font was written; one whose file is on neither side is skipped.
+   */
+  async #fonts(rows: BundleFont[], overwrite: boolean) {
+    const before = this.#report.created + this.#report.updated
+    for (const { asset: assetName, ...face } of rows) {
+      const asset = await Asset.findBy('name', assetName)
+      if (!asset) {
+        this.#report.skipped++
+        continue
+      }
+      const existing = await Font.query()
+        .where('family', face.family)
+        .where('weight', face.weight)
+        .where('style', face.style)
+        .first()
+      await this.#upsert(
+        existing,
+        overwrite,
+        () => Font.create({ ...face, assetId: asset.id }),
+        (target) => target.merge({ assetId: asset.id }).save()
+      )
+    }
     return this.#report.created + this.#report.updated > before
   }
 

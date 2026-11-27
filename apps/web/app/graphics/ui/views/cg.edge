@@ -27,6 +27,28 @@
             {{{ customCss }}}
 
     </style>
+    @if(fonts.length)
+      {{-- Families are validated as identifiers. block: playout shouldn't flash the fallback font. --}}
+      <style>
+        @each(font in fonts)
+          @font-face {
+            font-family: '{{ font.family }}';
+            src: url('/cg/files/{{ font.asset.name }}');
+            font-weight: {{ font.weight }};
+            font-style: {{ font.style }};
+            font-display: block;
+          }
+        @end
+      </style>
+      {{-- font-<family> utilities. --}}
+      <style type="text/tailwindcss">
+        @theme {
+          @each(font in fonts)
+            {{ font.property }}: '{{ font.family }}';
+          @end
+        }
+      </style>
+    @end
     @if(cssVariables.length)
       {{-- Values are validated on save so they can't break out of the declaration. --}}
       <style>

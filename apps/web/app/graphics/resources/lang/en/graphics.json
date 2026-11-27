@@ -64,6 +64,36 @@
       "description": "Use them with var(--name); colors also get Tailwind classes (bg-name, text-name…)."
     }
   },
+  "fonts": {
+    "section": {
+      "title": "Fonts",
+      "description": "Font files uploaded in <link>Assets</link>, usable in layers with font-family: 'name' or the Tailwind class font-name."
+    },
+    "styles": {
+      "normal": "Normal",
+      "italic": "Italic"
+    },
+    "table": {
+      "family": "Name",
+      "file": "File",
+      "weight": "Weight",
+      "style": "Style",
+      "usage": "Usage"
+    },
+    "new": {
+      "family_placeholder": "name",
+      "file_placeholder": "Choose a font file…"
+    },
+    "actions": {
+      "add": "Add the font",
+      "delete": "Delete",
+      "copy": "Copy"
+    },
+    "delete": {
+      "title": "Delete the font",
+      "description": "Delete <strong>{name}</strong>? Layers using it will fall back to another font."
+    }
+  },
   "custom_css": {
     "title": "Stylesheet",
     "description": "Plain CSS added after the variables, so it can use them.",

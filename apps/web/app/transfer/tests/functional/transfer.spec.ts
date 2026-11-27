@@ -9,6 +9,7 @@ import Asset from '#graphics/models/asset'
 import { AssetFactory } from '#graphics/database/factories/assets'
 import CssVariable from '#graphics/models/css_variable'
 import CustomCss from '#graphics/models/custom_css'
+import Font from '#graphics/models/font'
 import Layer from '#graphics/models/layer'
 import { LayerFactory } from '#graphics/database/factories/layers'
 import NetworkDrive from '#media/models/network_drive'
@@ -131,6 +132,7 @@ test.group('Endpoint /transfer', (group) => {
       'graphics.cssVariables',
       'graphics.customCss',
       'graphics.assets',
+      'graphics.fonts',
     ])
     assert.deepInclude(response.inertiaProps.inventory.collections['graphics.layers'], {
       key: String(layer.id),
@@ -557,5 +559,78 @@ test.group('Endpoint /transfer', (group) => {
 
     response.assertStatus(302)
     assert.isNull(await Asset.findBy('name', '../../evil.sh'))
+  })
+
+  test("un export de police l'emporte avec son fichier et la restaure à l'import", async ({
+    client,
+    assert,
+  }) => {
+    const user = await admin()
+    const asset = await AssetFactory.merge({ name: 'inter.woff2' }).create()
+    const font = await Font.create({
+      family: 'Inter',
+      assetId: asset.id,
+      weight: 700,
+      style: 'italic',
+    })
+
+    const exported = await exportArchive(client.post('/transfer/export').loginAs(user), {
+      collections: { 'graphics.assets': [String(asset.id)], 'graphics.fonts': [String(font.id)] },
+      singletons: [],
+    })
+    const { manifest } = await unpack(exported.body())
+    assert.deepEqual(manifest.graphics?.fonts, [
+      { family: 'Inter', asset: 'inter.woff2', weight: 700, style: 'italic' },
+    ])
+
+    await asset.delete()
+
+    await client
+      .post('/transfer/import')
+      .loginAs(user)
+      .withCsrfToken()
+      .redirects(0)
+      .field('mode', 'overwrite')
+      .field(
+        'selection',
+        JSON.stringify({
+          collections: { 'graphics.assets': ['0'], 'graphics.fonts': ['0'] },
+          singletons: [],
+        })
+      )
+      .file('file', exported.body(), TAR)
+
+    const restored = await Font.query().where('family', 'Inter').preload('asset').firstOrFail()
+    assert.include(restored.toJSON(), { weight: 700, style: 'italic' })
+    assert.equal(restored.asset.name, 'inter.woff2')
+  })
+
+  test("POST import ignore une police dont le fichier n'existe nulle part", async ({
+    client,
+    assert,
+  }) => {
+    await client
+      .post('/transfer/import')
+      .loginAs(await admin())
+      .withCsrfToken()
+      .redirects(0)
+      .field('mode', 'overwrite')
+      .field(
+        'selection',
+        JSON.stringify({ collections: { 'graphics.fonts': ['0'] }, singletons: [] })
+      )
+      .file(
+        'file',
+        await fileOf(
+          bundle({
+            graphics: {
+              fonts: [{ family: 'Ghost', asset: 'ghost.woff2', weight: 400, style: 'normal' }],
+            },
+          })
+        ),
+        TAR
+      )
+
+    assert.isNull(await Font.findBy('family', 'Ghost'))
   })
 })
